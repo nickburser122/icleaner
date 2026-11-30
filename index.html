@@ -126,12 +126,21 @@ mark{background:var(--honey);color:var(--ink);border-radius:3px;padding:0 1px;bo
 .icon-btn:hover{border-color:var(--border-hover);color:var(--ink);transform:translateY(-1px)}
 .icon-btn:active{transform:none}
 .eyebrow{font:600 11px/1 var(--f-sans);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint);display:flex;align-items:center;gap:10px}
-.eyebrow::before{content:"";width:28px;height:3px;border-radius:2px;background:var(--spectrum)}
+.eyebrow::before{content:"";width:18px;height:2px;border-radius:2px;background:var(--spectrum)}
+.steps{list-style:none;display:flex;gap:6px;align-items:center;font:500 12px/1 var(--f-sans);color:var(--ink-faint)}
+.steps li{display:inline-flex;align-items:center;gap:7px;padding:6px 11px 6px 6px;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,var(--sheet) 70%,transparent)}
+.steps b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--sheet2);font:600 10px/1 var(--f-mono);color:var(--ink-faint)}
+.steps li.on{color:var(--ink);border-color:var(--border-key)}
+.steps li.on b{background:var(--accent);color:var(--on-accent)}
+input[type=checkbox]:not(.switch input){appearance:none;-webkit-appearance:none;width:17px;height:17px;flex:none;border:1.5px solid var(--border-hover);border-radius:5px;background:var(--sheet);display:inline-grid;place-items:center;cursor:pointer;transition:background-color .15s,border-color .15s}
+input[type=checkbox]:not(.switch input)::after{content:"";width:8px;height:4.5px;border-left:1.8px solid var(--on-accent);border-bottom:1.8px solid var(--on-accent);transform:rotate(-45deg) translate(1px,-1px);opacity:0;transition:opacity .12s}
+input[type=checkbox]:not(.switch input):checked{background:var(--accent);border-color:var(--accent)}
+input[type=checkbox]:not(.switch input):checked::after{opacity:1}
 
 .hero{max-width:780px;margin:0 auto;padding:clamp(20px,6vh,72px) clamp(16px,4vw,24px) 48px}
 .hero h1{font:600 clamp(34px,8vw,60px)/1.04 var(--f-sans);letter-spacing:-.035em;margin:18px 0 12px;text-wrap:balance}
-.top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--spectrum)}
-.sheet::before{content:"";position:absolute;left:18px;right:18px;top:-1px;height:2px;border-radius:2px;background:var(--spectrum)}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--spectrum);opacity:.55}
+.sheet::before{content:"";position:absolute;left:24px;right:24px;top:-1px;height:1px;background:var(--spectrum);opacity:.8}
 .hero .sub{font:400 15px/1.75 var(--f-sans);color:var(--ink-soft);max-width:58ch;margin-bottom:26px}
 .sheet{position:relative;background:var(--sheet);border:1px solid var(--line);border-radius:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,var(--sheen-a)),0 24px 48px -32px rgba(var(--shadow-rgb),.28);transition:border-color .2s,box-shadow .2s,background-color .25s}
 .sheet:focus-within{border-color:var(--border-focus);box-shadow:inset 0 1px 0 rgba(255,255,255,var(--sheen-a)),0 0 0 4px var(--accent-ring),0 24px 48px -32px rgba(var(--shadow-rgb),.28)}
@@ -197,6 +206,9 @@ mark{background:var(--honey);color:var(--ink);border-radius:3px;padding:0 1px;bo
 .dd-opt.sel .ck{color:var(--accent)}
 .dd-opt em{margin-left:auto;font:500 11.5px var(--f-mono);font-style:normal;color:var(--ink-faint);padding-left:14px}
 .dd-sep{height:1px;background:var(--line-soft);margin:5px 4px}
+.dd-head{padding:8px 10px 6px;font:600 10.5px/1 var(--f-sans);letter-spacing:.13em;text-transform:uppercase;color:var(--ink-faint)}
+.btn.primary.done{background:var(--accent-deep)}
+.btn.primary:disabled{opacity:.45}
 
 .tablewrap{position:relative;border:1px solid var(--line);border-radius:16px;background:var(--sheet);overflow:auto;height:min(66vh,720px);box-shadow:inset 0 1px 0 rgba(255,255,255,var(--sheen-a)),0 24px 48px -34px rgba(var(--shadow-rgb),.25);contain:strict;transition:background-color .25s,border-color .25s}
 .tablewrap::-webkit-scrollbar{height:10px;width:10px}
@@ -273,32 +285,27 @@ td.empty,.rc-empty{padding:54px 20px;text-align:center;height:auto;white-space:n
 .rc-spacer{width:100%}
 #cardList{display:block}
 
-.export{border-top:1px solid var(--line);margin-top:26px;padding:22px 0 60px}
-.ex-head{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
-.ex-note{font:400 12.5px var(--f-sans);color:var(--ink-faint);margin-left:auto}
-.pills{display:flex;flex-wrap:wrap;gap:9px;margin:16px 0 18px}
-.cpill{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 12px;border-radius:11px;border:1px solid var(--line);background:transparent;font:500 13px var(--f-sans);color:var(--ink-faint);cursor:grab;user-select:none;touch-action:none;transition:border-color .15s,color .15s,background-color .15s,opacity .15s}
-.cpill .ic{width:15px;height:15px}
-.cpill .grip{opacity:.5;transition:.15s;cursor:grab}
+.dock{position:relative;display:grid;grid-template-columns:1fr;gap:12px;margin:0 0 14px;padding:14px;background:var(--sheet);border:1px solid var(--line);border-radius:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,var(--sheen-a)),0 18px 40px -30px rgba(var(--shadow-rgb),.3)}
+.dock-lab{font:600 10.5px/1 var(--f-sans);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);align-self:center}
+.dock-act{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dock-act .dd:first-child{flex:1;min-width:0}
+.dock-act .dd:first-child .dd-btn{width:100%;max-width:none}
+.dock-act .btn.primary{flex:1;min-width:150px}
+.ex-note{font:500 12px var(--f-mono);color:var(--ink-faint);white-space:nowrap;font-variant-numeric:tabular-nums;display:none}
+.dd-icon{width:46px;height:46px;padding:0;justify-content:center;color:var(--ink-soft)}
+.dock.ping .btn.primary{animation:ping 1.4s cubic-bezier(.2,.7,.2,1) 1}
+@keyframes ping{0%{box-shadow:0 0 0 0 var(--accent-ring)}40%{box-shadow:0 0 0 8px var(--accent-ring)}100%{box-shadow:0 0 0 0 transparent}}
+.pills{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.cpill{position:relative;display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 11px 0 8px;border-radius:999px;border:1px solid var(--line);background:var(--sheet2);font:500 12.5px var(--f-sans);color:var(--ink-faint);cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:pan-y;transition:border-color .15s,color .15s,background-color .15s,opacity .15s,transform .15s}
+.cpill .ix{display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;border:1.5px solid var(--border-hover);font:600 10px/1 var(--f-mono);color:transparent;transition:.15s;flex:none}
 .cpill:hover{border-color:var(--border-hover);color:var(--ink-soft)}
-.cpill:hover .grip{opacity:.7}
-.cpill.on{border-color:var(--border-key);background:var(--accent-ring);color:var(--accent-deep)}
-.cpill.on .grip{color:currentColor}
-.cpill.on:nth-child(6n+1){color:var(--p-sage-c);border-color:var(--p-sage-b);background:var(--p-sage-bg)}
-.cpill.on:nth-child(6n+2){color:var(--p-slate-c);border-color:var(--p-slate-b);background:var(--p-slate-bg)}
-.cpill.on:nth-child(6n+3){color:var(--p-lilac-c);border-color:var(--p-lilac-b);background:var(--p-lilac-bg)}
-.cpill.on:nth-child(6n+4){color:var(--p-rose-c);border-color:var(--p-rose-b);background:var(--p-rose-bg)}
-.cpill.on:nth-child(6n+5){color:var(--p-amber-c);border-color:var(--p-amber-b);background:var(--p-amber-bg)}
-.cpill.on:nth-child(6n){color:var(--p-teal-c);border-color:var(--p-teal-b);background:var(--p-teal-bg)}
-.cpill.dragging{opacity:.4;cursor:grabbing}
-.cpill.ins{box-shadow:-2px 0 0 var(--accent)}
-.cpill.insb{box-shadow:2px 0 0 var(--accent)}
-.ex-actions{display:flex;flex-direction:column;align-items:stretch;gap:10px}
-.ex-actions>.dd,.ex-actions>.btn,.ex-actions>.check{width:100%}
-.ex-actions .dd-btn{max-width:none;width:100%}
-.ex-actions .spacer{display:none}
-.check{display:inline-flex;gap:8px;align-items:center;font:500 13px var(--f-sans);color:var(--ink-soft);cursor:pointer;min-height:44px}
-.check input{accent-color:var(--accent);width:16px;height:16px}
+.cpill.on{border-color:var(--border-key);background:var(--accent-ring);color:var(--ink)}
+.cpill.on .ix{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.cpill.dragging{opacity:.45;transform:scale(.97);cursor:grabbing}
+.cpill.ins{box-shadow:-3px 0 0 -1px var(--accent)}
+.cpill.insb{box-shadow:3px 0 0 -1px var(--accent)}
+.dd-opt.tog .ck{border:1.5px solid var(--border-hover);border-radius:4px;padding:1px}
+.dd-opt.tog.sel .ck{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 
 .scrim{position:fixed;inset:0;background:rgba(var(--scrim-rgb),var(--scrim-a));backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .3s;z-index:110}
 body.drawer-open .scrim,body.modal-open .scrim,body.dd-sheet-open .scrim{opacity:1;pointer-events:auto}
@@ -358,7 +365,9 @@ body.drawer-open .drawer{transform:none}
 .ccard .clab{border:1px solid transparent;background:none;font:600 13px var(--f-sans);color:var(--ink);outline:0;border-radius:7px;padding:3px 5px;width:100%}
 .ccard .clab:hover{border-color:var(--line)}
 .ccard .clab:focus{border-color:var(--border-focus);background:var(--sheet)}
-.ccard select{width:100%;height:34px;border:1px solid var(--line);border-radius:8px;background:var(--sheet);font:500 12px var(--f-sans);color:var(--ink-soft);padding:0 6px;outline:0}
+.ccard .dd{width:100%}
+.ccard .dd-btn{width:100%;max-width:none;height:34px;border-radius:8px;padding:0 6px 0 10px;font-size:12px;justify-content:space-between}
+.ccard .dd-val{font-size:12px;color:var(--ink-soft)}
 .ccard .krow{display:flex;align-items:center;justify-content:space-between;gap:6px;font:500 11.5px var(--f-sans);color:var(--ink-faint)}
 .ccard .krow label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
 .ccard .krow input{accent-color:var(--accent)}
@@ -435,20 +444,24 @@ body.drawer-open .drawer{transform:none}
 .fmeta{margin-left:auto}
 .chip,.dd-btn{height:38px}
 .dd-btn{max-width:320px}
-.dd-pop{position:absolute;top:calc(100% + 8px);left:0;right:auto;bottom:auto;min-width:230px;max-height:340px;border-radius:13px;border-bottom:1px solid var(--line);padding:6px;transform:translateY(-4px) scale(.99);transform-origin:top left;box-shadow:0 4px 10px -6px rgba(var(--shadow-rgb),.18),0 26px 48px -24px rgba(var(--shadow-rgb),.3)}
-.dd.open .dd-pop{transform:none}
+.dd-pop{position:fixed;top:0;left:0;right:auto;bottom:auto;min-width:220px;max-width:360px;max-height:340px;border-radius:13px;border-bottom:1px solid var(--line);padding:5px;transform:translateY(-4px) scale(.985);transform-origin:top left;transition:opacity .14s,transform .18s cubic-bezier(.2,.8,.2,1);box-shadow:0 4px 10px -6px rgba(var(--shadow-rgb),.18),0 26px 48px -24px rgba(var(--shadow-rgb),.34);z-index:2000}
+.dd-pop.up{transform-origin:bottom left;transform:translateY(4px) scale(.985)}
+.dd.open .dd-pop,.dd-pop.open{transform:none}
 .dd-pop::before{display:none}
-.dd-opt{padding:8px 10px;font-size:13px}
+.dd-opt{padding:8px 10px;font-size:13px;border-radius:8px}
+.dd-opt span{overflow:hidden;text-overflow:ellipsis}
 #tbl{display:table}
 #cardList{display:none}
-.tablefoot{padding:12px 4px 0}
+.tablefoot{padding:12px 4px 64px}
 .fhint{display:inline}
-.export{margin-top:30px;padding:24px 0 80px}
-.pills{margin:18px 0 20px}
-.ex-actions{flex-direction:row;align-items:center;flex-wrap:wrap}
-.ex-actions>.dd,.ex-actions>.btn,.ex-actions>.check{width:auto}
-.ex-actions .dd-btn{width:auto}
-.ex-actions .spacer{display:block;flex:1}
+.dock{position:sticky;top:76px;z-index:40;grid-template-columns:auto 1fr auto;align-items:center;gap:16px;padding:10px 10px 10px 18px}
+.dock-act{flex-wrap:nowrap}
+.dock-act .dd:first-child{flex:none}
+.dock-act .dd:first-child .dd-btn{width:auto;max-width:260px}
+.dock-act .btn.primary{flex:none;min-width:0;min-height:40px}
+.dd-icon{width:40px;height:38px}
+.ex-note{display:inline}
+.cpill{cursor:grab;touch-action:none}
 .drawer{top:0;right:0;bottom:0;left:auto;width:min(420px,94vw);max-height:none;border-left:1px solid var(--line);border-top:0;border-radius:0;transform:translateX(103%);box-shadow:-24px 0 48px -32px rgba(var(--shadow-rgb),.35)}
 body.drawer-open .drawer{transform:none}
 .d-head{padding:20px 22px}
@@ -489,9 +502,9 @@ body.drawer-open .drawer{transform:none}
 
 <main>
 <section class="hero" id="stageA">
-<span class="eyebrow">Claims report</span>
+<ol class="steps" aria-label="Steps"><li class="on"><b>1</b>Paste</li><li><b>2</b>Review</li><li><b>3</b>Copy</li></ol>
 <h1>Paste a claims report</h1>
-<p class="sub">The table is found inside the surrounding text, each column is typed, and every change is shown before it is saved.</p>
+<p class="sub">Paste a report, check what will be imported, then copy the columns you need.</p>
 <div class="sheet" id="aSheet">
 <div class="sh-head"><span class="sh-tag">Raw paste</span><span class="sh-count" id="aCount"><span class="d"></span><span id="aCountTxt">0 lines</span></span></div>
 <textarea id="aTa" spellcheck="false" placeholder="Paste the table here — tabs, commas, semicolons or aligned columns…"></textarea>
@@ -511,6 +524,16 @@ body.drawer-open .drawer{transform:none}
 <h1 class="lib-title"><span id="bigCount" data-v="0">0</span> <span id="bigWord">rows</span></h1>
 <p class="lib-sub" id="libSub"></p>
 </div>
+<section class="dock" id="dock" aria-label="Copy">
+<span class="dock-lab">Copy</span>
+<div class="pills" id="colPills"></div>
+<div class="dock-act">
+<div class="dd" id="ddPreset"><button class="dd-btn" type="button"><span class="dd-lab">Columns</span><span class="dd-val">—</span><span class="dd-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button><div class="dd-pop"></div></div>
+<span class="ex-note" id="exNote"></span>
+<button class="btn primary" id="btnCopy"><span id="cpIco"></span><span id="cpLbl">Copy</span></button>
+<div class="dd" id="ddDl"><button class="dd-btn dd-icon" type="button" aria-label="Download" title="Download"><span id="dlIco"></span></button><div class="dd-pop"></div></div>
+</div>
+</section>
 <div class="searchbar">
 <span id="qIcon"></span>
 <input id="q" type="text" autocomplete="off" spellcheck="false" placeholder="Search everything…">
@@ -524,21 +547,6 @@ body.drawer-open .drawer{transform:none}
 <div id="cardList"></div>
 </div>
 <div class="tablefoot" id="tableFoot"></div>
-<section class="export">
-<div class="ex-head"><span class="eyebrow">Export</span><span class="ex-note" id="exNote"></span></div>
-<div class="pills" id="colPills"></div>
-<div class="ex-actions">
-<div class="dd" id="ddPreset">
-<button class="dd-btn" type="button"><span class="dd-lab">Preset</span><span class="dd-val">ID · Name · Approval · Claim ID</span><span class="dd-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button>
-<div class="dd-pop"></div>
-</div>
-<label class="check"><input type="checkbox" id="exHeader" checked>Header row</label>
-<span class="spacer"></span>
-<button class="btn primary" id="btnCopy"><span id="cpIco"></span><span>Copy TSV</span></button>
-<button class="btn quiet" id="btnTsv"><span id="tIco"></span><span>.tsv</span></button>
-<button class="btn quiet" id="btnCsv"><span id="cIco"></span><span>.csv</span></button>
-</div>
-</section>
 </section>
 </main>
 
@@ -1268,30 +1276,43 @@ return '<p class="e1">No rows with these filters.</p><p class="e2"><button class
 let ddReg=[];
 function closeAllDD(except){ddReg=ddReg.filter(d=>d.el.isConnected);ddReg.forEach(d=>{if(d!==except)d.setOpen(false)})}
 document.addEventListener('click',()=>closeAllDD());
+window.addEventListener('scroll',e=>{if(MOBILE)return;const t=e.target;if(t&&t.closest&&t.closest('.dd-pop'))return;if(ddReg.some(d=>d.open))closeAllDD()},true);
+window.addEventListener('resize',()=>{if(!MOBILE)closeAllDD()});
 function makeDD(el,onPick,multi){
 const btn=el.querySelector('.dd-btn'),pop=el.querySelector('.dd-pop'),val=el.querySelector('.dd-val');
 const api={el,open:false,
+place(){
+const s=pop.style;
+if(MOBILE){s.top=s.left=s.bottom=s.width=s.maxHeight='';pop.classList.remove('up');return}
+const r=btn.getBoundingClientRect(),vw=innerWidth,vh=innerHeight;
+const w=Math.min(360,Math.max(r.width,220),vw-16);
+s.width=w+'px';
+s.left=clamp(r.left,8,vw-w-8)+'px';
+const below=vh-r.bottom-14,above=r.top-14,need=Math.min(pop.scrollHeight||300,340);
+const up=below<need&&above>below;
+pop.classList.toggle('up',up);
+if(up){s.top='auto';s.bottom=(vh-r.top+6)+'px';s.maxHeight=Math.min(340,above)+'px'}
+else{s.bottom='auto';s.top=(r.bottom+6)+'px';s.maxHeight=Math.min(340,below)+'px'}
+},
 setOpen(v){
+if(api.open===v&&v)return;
 api.open=v;
 clearTimeout(api.homeT);
-if(v&&MOBILE&&pop.parentNode!==document.body){document.body.appendChild(pop);void pop.offsetWidth}
-if(v&&!MOBILE&&pop.parentNode===document.body)el.appendChild(pop);
+if(v&&pop.parentNode!==document.body){document.body.appendChild(pop)}
+if(v){api.place();void pop.offsetWidth}
 el.classList.toggle('open',v);pop.classList.toggle('open',v);
 btn.setAttribute('aria-expanded',v?'true':'false');
-if(!v&&pop.parentNode===document.body){
-if(MOBILE)api.homeT=setTimeout(()=>{if(!api.open&&pop.parentNode===document.body)el.appendChild(pop)},320);
-else el.appendChild(pop);
-}
+if(!v&&pop.parentNode===document.body)api.homeT=setTimeout(()=>{if(!api.open&&pop.parentNode===document.body)el.appendChild(pop)},260);
 document.body.classList.toggle('dd-sheet-open',MOBILE&&ddReg.some(d=>d.open));
 },
 setVal(t){if(val)val.textContent=t},
-setItems(items){pop.innerHTML=items.map(it=>it.sep?'<div class="dd-sep"></div>':'<button type="button" class="dd-opt'+(it.sel?' sel':'')+'" data-v="'+esc(it.v)+'">'+IC.ck+'<span>'+esc(it.label)+'</span>'+(it.n!=null?'<em>'+nf(it.n)+'</em>':'')+'</button>').join('')}};
+setItems(items){pop.innerHTML=items.map(it=>it.sep?'<div class="dd-sep"></div>':it.head?'<div class="dd-head">'+esc(it.head)+'</div>':'<button type="button" class="dd-opt'+(it.sel?' sel':'')+(it.tog?' tog':'')+'" data-v="'+esc(it.v)+'"'+(it.tog?' data-keep="1"':'')+'>'+IC.ck+'<span>'+esc(it.label)+'</span>'+(it.n!=null?'<em>'+nf(it.n)+'</em>':'')+'</button>').join('');if(api.open)api.place()}};
 btn.setAttribute('aria-haspopup','listbox');btn.setAttribute('aria-expanded','false');
 btn.addEventListener('click',e=>{e.stopPropagation();const was=api.open;closeAllDD(api);api.setOpen(!was)});
 pop.addEventListener('click',e=>{
 e.stopPropagation();
 const o=e.target.closest('.dd-opt');if(!o)return;
-if(!multi)api.setOpen(false);
+if(!multi&&!o.dataset.keep)api.setOpen(false);
 onPick(o.dataset.v);
 });
 ddReg.push(api);
@@ -1368,18 +1389,26 @@ for(const p of presets())if(p.cols.length===sel.length&&p.cols.every((k,i)=>k===
 return 'custom';
 }
 function renderExport(){
+const sel=App.ui.exOrder.filter(k=>App.ui.exSel.includes(k));
 colPills.innerHTML=App.ui.exOrder.map(k=>{
 const c=App.ds.columns[colIdx(k)];if(!c)return '';
 const on=App.ui.exSel.includes(k);
-return '<div class="cpill'+(on?' on':'')+'" data-k="'+k+'" tabindex="0" role="button" aria-pressed="'+on+'">'+IC.grip+'<span>'+esc(c.label)+'</span>'+(on?IC.boxcheck:IC.box)+'</div>';
+return '<div class="cpill'+(on?' on':'')+'" data-k="'+k+'" tabindex="0" role="button" aria-pressed="'+on+'"><span class="ix">'+(on?sel.indexOf(k)+1:'')+'</span><span>'+esc(c.label)+'</span></div>';
 }).join('');
-const n=App.ui.exSel.length;
-exNote.textContent=nf(App.view.length)+' rows × '+n+' column'+(n!==1?'s':'')+' · follows search, filters & sort';
 const pid=presetId();
 const items=presets().map(p=>({v:p.id,label:p.name,n:p.cols.length,sel:p.id===pid}));
-items.push({v:'custom',label:'Custom selection',n:n,sel:pid==='custom'});
+if(pid==='custom')items.push({v:'custom',label:'Custom',n:sel.length,sel:true});
+items.push({sep:true},{v:'__hdr',label:'Include header row',tog:true,sel:App.ui.exHeader});
 ddPreset.setItems(items);
-ddPreset.setVal(pid==='custom'?'Custom · '+n:presets().find(p=>p.id===pid).name);
+ddPreset.setVal(pid==='custom'?'Custom · '+sel.length:presets().find(p=>p.id===pid).name);
+renderCopyLabel();
+}
+function renderCopyLabel(){
+const n=App.ui.exSel.length,r=App.view.length;
+exNote.textContent=nf(r)+' × '+n;
+exNote.title=nf(r)+' rows × '+n+' columns, following search, filters and sort';
+$('cpLbl').textContent=r===App.rows.length?'Copy '+nf(r)+' rows':'Copy '+nf(r)+' of '+nf(App.rows.length);
+$('btnCopy').disabled=!n||!r;
 }
 function countUp(el,to){
 const from=+el.dataset.v||0;
@@ -1421,8 +1450,7 @@ buildHL();
 renderRows();
 renderFoot();
 const fm=$('fmeta');if(fm)fm.textContent=nf(App.view.length)+' / '+nf(App.rows.length);
-const n=App.ui.exSel.length;
-exNote.textContent=nf(App.view.length)+' rows × '+n+' column'+(n!==1?'s':'')+' · follows search, filters & sort';
+renderCopyLabel();
 }
 
 tw.addEventListener('scroll',()=>{
@@ -1606,10 +1634,12 @@ saveUI();renderExport();
 });
 const ddPreset=makeDD($('ddPreset'),id=>{
 if(id==='custom')return;
+if(id==='__hdr'){App.ui.exHeader=!App.ui.exHeader;saveUI();renderExport();return}
 const p=presets().find(x=>x.id===id);
 if(p){App.ui.exSel=p.cols.slice();App.ui.exOrder=p.cols.concat(App.ui.exOrder.filter(k=>!p.cols.includes(k)));saveUI();renderExport()}
 });
-$('exHeader').addEventListener('change',e=>{App.ui.exHeader=e.target.checked;saveUI()});
+const ddDl=makeDD($('ddDl'),v=>downloadAs(v));
+ddDl.setItems([{head:'Download'},{v:'tsv',label:'Tab-separated (.tsv)'},{v:'csv',label:'Comma-separated (.csv)'}]);
 
 function cleanCell(r,ci){return String(r.cells[ci]||'').replace(/[\t\n\r]+/g,' ').trim()}
 function joinLine(vals,fmt){
@@ -1655,21 +1685,15 @@ const r=exportText('tsv');
 if(!r.cols)return toast('Pick at least one export column','x');
 if(!r.rows)return toast('No rows to copy','x');
 copyText(r.text,'Copied '+nf(r.rows)+' rows · '+r.cols+' columns');
+const b=$('btnCopy');b.classList.add('done');$('cpIco').innerHTML=IC.check;clearTimeout(b._t);b._t=setTimeout(()=>{b.classList.remove('done');$('cpIco').innerHTML=IC.copy},1600);
 });
-$('btnTsv').addEventListener('click',()=>{
-const r=exportText('tsv');
-if(!r.cols||!r.rows)return toast('Nothing to download yet','x');
-const n=slug(App.ds.name)+'-'+stamp()+'.tsv';
-download(n,r.text,'text/tab-separated-values;charset=utf-8');
-toast('Downloading '+n+' — '+nf(r.rows)+' rows','down');
-});
-$('btnCsv').addEventListener('click',()=>{
-const r=exportText('csv');
-if(!r.cols||!r.rows)return toast('Nothing to download yet','x');
-const n=slug(App.ds.name)+'-'+stamp()+'.csv';
-download(n,r.text,'text/csv;charset=utf-8');
-toast('Downloading '+n+' — '+nf(r.rows)+' rows','down');
-});
+function downloadAs(fmt){
+const r=exportText(fmt);
+if(!r.cols||!r.rows)return toast('Nothing to download','x');
+const n=slug(App.ds.name)+'-'+stamp()+'.'+fmt;
+download(n,r.text,fmt==='csv'?'text/csv;charset=utf-8':'text/tab-separated-values;charset=utf-8');
+toast(n,'down');
+}
 
 const toastsEl=$('toasts');
 function toast(msg,icn){
@@ -1782,27 +1806,23 @@ $('ncIco').innerHTML=IC.x;
 $('rdcIco').innerHTML=IC.x;
 $('cpIco').innerHTML=IC.copy;
 $('rdCpIco').innerHTML=IC.copy;
-$('tIco').innerHTML=IC.down;
-$('cIco').innerHTML=IC.down;
+$('dlIco').innerHTML=IC.down;
 $('unIco').innerHTML=IC.undo;
 
-const SAMPLE=['iClaim — Biologic claims · Branch report',
+const SAMPLE=['Claims portal — Branch report · sample data',
 'Search claims…',
 ['Claim ID','Waiting','Phone','Patient','National ID','Diagnosis','Drug','Duration','Submitted','Hospital','Status','Action'].join('\t'),
-['333380','16 days','01002385547','نرمين عبد الحميد مرعي','27606101802083','Rheumatoid Arthritis (RA)','Golimumab','3 Months','23/04/2023','فرع البحيرة','Approved','Download'],
-['601047','388 days','01069769898','سناء محمد عبدالمنعم عبدالحميد شلش','26104271800281','Osteoporosis','denosumab 60mg','1 Cycles','27/08/2025','فرع البحيرة','Pending','Correction'],
-['651523','27 days','01027788391','مازن جابر ابراهيم','31909051804631','OTHER/Agammaglobulinemia+Parapneumonic empyema','OTHER BIO/IVIG','3 Months','13/01/2026','فرع البحيرة','Follow ST Protocol','Download'],
-['726103','32 days','01148152005','يوسف غانم محمد بسيوني','32109241802098','Atopic dermatitis (AD)','Baricitinib','3 Months','11/08/2026','فرع البحيرة','Approved','Download'],
-['728791','33 days','01099808380','عصمت بيومي محمد','26805251801882','Osteoporosis','Bio* Denosumab 60mg','1 Cycles','17/08/2026','فرع البحيرة','Pending','Correction'],
-['728794','33 days','01006676426','كريمه سيد احمد سليمان','31602011803545','Chronic immune thrombocytopenia (ITP)','Romiplostim','3 Months','17/08/2026','فرع البحيرة','Approved','Download'],
-['730238','24 days','01222422741','سهام عبد الفتاح درباله','28103201802007','OTHER/SEVER PSORIASIS','OTHER BIO/Stelara 90 mg','2 Cycles','22/08/2026','فرع البحيرة','Approved','Download'],
-['730338','25 days','01210215648','مايا عماد رزق','31504111802803','Haemophilia','Factor 8','2 Cycles','25/08/2026','فرع البحيرة','Pending','Correction'],
-['734605','13 days','01064962000','سحر محمود على شلش','26805211800468','Rheumatoid Arthritis (RA)','Bio*Rituximab 500mg','6 Cycles','03/09/2026','فرع البحيرة','Approved','Download'],
-['737323','6 days','01286453217','يزن ابراهيم رمضان ابراهيم','32505239798210','Haemophilia','Factor 7','2 Cycles','13/09/2026','فرع البحيرة','Pending','Correction'],
-['735970','9 days','0128953876','محمد سعيد عبدالمجيد رمضان','25609201800233','Ankylosing Spondylitis (AS)','Golimumab','3 Months','08/09/2026','فرع البحيرة','Approved','Download'],
-['737607','4 days','01000520376','عماد عبد اللطيف سعيد حسن','27906041800276','OTHER/Axial spondyloarthritis (Ax-SpA) +Uveitis','OTHER BIO/Humira 40 mg','3 Months','13/09/2026','فرع البحيرة','Approved','Download'],
-'© 2026 iClaim — all rights reserved'].map(x=>Array.isArray(x)?x.join('\t'):x).join('\n');
+...SAMPLE_ROWS('ar'),
+'Sample data — fictional records'].map(x=>Array.isArray(x)?x.join('\t'):x).join('\n');
 
+function SAMPLE_ROWS(lang){
+const N=lang==='ar'?['سلمى نادر عادل','كريم هاني فؤاد','ليلى ماجد سامي','عمر وائل رشدي','نور أيمن صبري','هادي فارس نبيل','ريم تامر شاكر','ياسين رامي منير','دانية باسم نصري','زياد مراد حلمي','هند شريف نعيم','آدم جلال سراج']:['Salma Nader Adel','Karim Hani Fouad','Laila Maged Sami','Omar Wael Roshdy','Nour Ayman Sabry','Hadi Fares Nabil','Reem Tamer Shaker','Yassin Rami Mounir','Dania Bassem Nasry','Ziad Morad Helmy','Hind Sherif Naeem','Adam Galal Serag'];
+const B=lang==='ar'?['فرع الشمال','فرع الجنوب']:['North Branch','South Branch'];
+const D=[['Rheumatoid Arthritis (RA)','Adalimumab','3 Months'],['Osteoporosis','Denosumab 60mg','1 Cycles'],['Psoriasis','Ustekinumab 45mg','2 Cycles'],['Atopic dermatitis (AD)','Dupilumab','3 Months'],['Haemophilia','Factor 8','2 Cycles'],['Ankylosing Spondylitis (AS)','Golimumab','3 Months']];
+const S=['Approved','Pending','Approved','Under Review','Approved','Pending'];
+return N.map((n,i)=>{const d=D[i%D.length],s=S[i%S.length],p=n=>String(n).padStart(2,'0');
+return[String(100101+i*7),(3+i*5)+' days','0100000'+String(1001+i*37).padStart(4,'0'),n,'2'+String(9001010000001+i*1111111),d[0],d[1],d[2],p(1+i*2)+'/'+p(1+i%9)+'/2026',B[i%2],s,s==='Approved'?'Download':'Correction']});
+}
 const normLabel=s=>fold(String(s||'').trim()).replace(/\s+/g,' ');
 function targetKeyIdx(ds){return(ds.keyCols||[]).map(id=>ds.columns.findIndex(c=>c.id===id)).filter(i=>i>=0)}
 function matchProfile(text){
@@ -2003,10 +2023,24 @@ const uniq=new Set(vals).size;
 const isKey=a.keyCols.includes(i);
 const uniqOk=uniq===body.length&&nonEmpty===body.length;
 return '<div class="ccard'+(isKey?' iskey':'')+'"><input class="clab" data-ci="'+i+'" value="'+esc(c.label)+'">'+
-'<select data-ct="'+i+'">'+TYPES.map(t=>'<option value="'+t+'"'+(t===c.type?' selected':'')+'>'+TYPE_LABEL[t]+'</option>').join('')+'</select>'+
-(c.type==='date'?'<select data-cdf="'+i+'"><option value="1"'+(c.dayFirst?' selected':'')+'>Day first (31/01)</option><option value="0"'+(!c.dayFirst?' selected':'')+'>Month first (01/31)</option></select>':'')+
+ddMarkup('ct',i,TYPE_LABEL[c.type])+
+(c.type==='date'?ddMarkup('cdf',i,c.dayFirst?'Day first (31/01)':'Month first (01/31)'):'')+
 '<div class="krow"><label><input type="checkbox" data-ck="'+i+'"'+(isKey?' checked':'')+'>Key</label><span class="uniq"'+(uniqOk?' style="color:var(--p-sage-c)"':'')+'>'+nf(uniq)+'/'+nf(body.length)+'</span></div></div>';
 }).join('');
+rvEl.cols.querySelectorAll('.dd[data-ddk]').forEach(el=>{
+const i=+el.dataset.i,c=a.cols[i],k=el.dataset.ddk;
+const dd=makeDD(el,v=>onColDD(k,i,v));
+if(k==='ct')dd.setItems(TYPES.map(t=>({v:t,label:TYPE_LABEL[t],sel:t===c.type})));
+else dd.setItems([{v:'1',label:'Day first (31/01)',sel:!!c.dayFirst},{v:'0',label:'Month first (01/31)',sel:!c.dayFirst}]);
+});
+}
+const CHEV='<span class="dd-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>';
+function ddMarkup(k,i,label){return '<div class="dd" data-ddk="'+k+'" data-i="'+i+'"><button class="dd-btn" type="button"><span class="dd-val">'+esc(label)+'</span>'+CHEV+'</button><div class="dd-pop"></div></div>'}
+function onColDD(k,i,v){
+const c=RV.a.cols[i];
+if(k==='ct'){c.type=v;c.enumValues=v==='enum'?[...new Set(RV.a.body.map(r=>r[i]||'').filter(Boolean))].slice(0,40):null;c.width=widthFor(c.type,c.median,c.label)}
+else c.dayFirst=v==='1';
+snapOverrides(RV.a);recomputeRV();
 }
 function renderRVPrev(a,d){
 const cols=a.cols,rows=(d&&d.prepped?d.prepped:prepRows(a.body,cols,a.sink)).slice(0,PREVIEW_N);
@@ -2065,18 +2099,6 @@ if(rp){RV.ignoreProfile=true;recomputeRV();return}
 });
 rvEl.cols.addEventListener('change',e=>{
 const t=e.target;
-if(t.dataset.ct!=null){
-const i=+t.dataset.ct,c=RV.a.cols[i];
-c.type=t.value;
-c.enumValues=t.value==='enum'?[...new Set(RV.a.body.map(r=>r[i]||'').filter(Boolean))].slice(0,40):null;
-c.width=widthFor(c.type,c.median,c.label);
-snapOverrides(RV.a);recomputeRV();
-}
-if(t.dataset.cdf!=null){
-const i=+t.dataset.cdf,c=RV.a.cols[i];
-c.dayFirst=t.value==='1';
-snapOverrides(RV.a);recomputeRV();
-}
 if(t.dataset.ck!=null){
 const i=+t.dataset.ck;
 const s=new Set(RV.a.keyCols);
@@ -2185,7 +2207,6 @@ if(changedKeys&&changedKeys.size)App.ui.q='';
 qInput.value=App.ui.q;
 qClear.classList.toggle('show',!!App.ui.q);
 $('swFuzzy').checked=App.ui.fuzzy;
-$('exHeader').checked=App.ui.exHeader;
 idxRebuild();
 showLib();
 renderAll();
@@ -2372,20 +2393,7 @@ detectA();
 
 function selftestFixtures(){
 const header=['Claim ID','Waiting','Phone','Patient','National ID','Diagnosis','Drug','Duration','Submitted','Hospital','Status','Action'];
-const rows=[
-['333380','16 days','01002385547','Nermin Abdelhamid Marei','27606101802083','Rheumatoid Arthritis (RA)','Golimumab','3 Months','23/04/2023','Beheira Branch','Approved','Download'],
-['601047','388 days','01069769898','Sanaa Mohamed Abdelmoneim Abdelhamid Shalash','26104271800281','Osteoporosis','denosumab 60mg','1 Cycles','27/08/2025','Beheira Branch','Pending','Correction'],
-['651523','27 days','01027788391','Mazen Gaber Ibrahim','31909051804631','OTHER/Agammaglobulinemia+Parapneumonic empyema','OTHER BIO/IVIG','3 Months','13/01/2026','Beheira Branch','Follow ST Protocol','Download'],
-['726103','32 days','01148152005','Yousef Ghanem Mohamed Bassiouni','32109241802098','Atopic dermatitis (AD)','Baricitinib','3 Months','11/08/2026','Beheira Branch','Approved','Download'],
-['728791','33 days','01099808380','Esmat Bayoumi Mohamed','26805251801882','Osteoporosis','Bio* Denosumab 60mg','1 Cycles','17/08/2026','Beheira Branch','Pending','Correction'],
-['728794','33 days','01006676426','Karima Sayed Ahmed Soliman','31602011803545','Chronic immune thrombocytopenia (ITP)','Romiplostim','3 Months','17/08/2026','Beheira Branch','Approved','Download'],
-['730238','24 days','01222422741','Siham Abdelfattah Darbala','28103201802007','OTHER/SEVER PSORIASIS','OTHER BIO/Stelara 90 mg','2 Cycles','22/08/2026','Beheira Branch','Approved','Download'],
-['730338','25 days','01210215648','Maya Emad Rizk','31504111802803','Haemophilia','Factor 8','2 Cycles','25/08/2026','Beheira Branch','Pending','Correction'],
-['734605','13 days','01064962000','Sahar Mahmoud Aly Shalash','26805211800468','Rheumatoid Arthritis (RA)','Bio*Rituximab 500mg','6 Cycles','03/09/2026','Beheira Branch','Approved','Download'],
-['737323','6 days','01286453217','Yazan Ibrahim Ramadan Ibrahim','32505239798210','Haemophilia','Factor 7','2 Cycles','13/09/2026','Beheira Branch','Pending','Correction'],
-['735970','9 days','0128953876','Mohamed Said Abdelmagid Ramadan','25609201800233','Ankylosing Spondylitis (AS)','Golimumab','3 Months','08/09/2026','Beheira Branch','Approved','Download'],
-['737607','4 days','01000520376','Emad Abdellatif Said Hassan','27906041800276','OTHER/Axial spondyloarthritis (Ax-SpA) +Uveitis','OTHER BIO/Humira 40 mg','3 Months','13/09/2026','Beheira Branch','Approved','Download']
-];
+const rows=SAMPLE_ROWS('en');
 return{header,rows};
 }
 function runSelftest(){
