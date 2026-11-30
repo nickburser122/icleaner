@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#F4F7F5">
-<title>iCleaner — paste mess, get a trustworthy table</title>
+<title>iCleaner</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3' y='4' width='18' height='4' rx='2' fill='%238FD3B8'/%3E%3Crect x='3' y='10' width='13' height='4' rx='2' fill='%239CC4EC'/%3E%3Crect x='3' y='16' width='8' height='4' rx='2' fill='%23C2B6EE'/%3E%3C/svg%3E">
 <meta name="description" content="Turns a pasted claims report into a clean table.">
 <link rel="preload" href="fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
@@ -14,7 +14,7 @@
 <style>
 :root{
 --paper:#F4F7F5;--sheet:#FDFEFD;--sheet2:#F2F6F4;
---ink:#1F2B2A;--ink-soft:#53625F;--ink-faint:#6E7D79;
+--ink:#1F2B2A;--ink-soft:#53625F;--ink-faint:#62716D;
 --line:#DCE5E1;--line-soft:#E8EEEB;
 --accent:#277C6D;--accent-deep:#1E6659;--accent-ring:rgba(39,124,109,.13);
 --honey:#FCE9C6;--on-accent:#F8FCFA;
@@ -471,7 +471,7 @@ body.drawer-open .drawer{transform:none}
 
 <header class="top">
 <div class="brand">
-<svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.8C13.2 7.2 16.8 10.8 22.2 12 16.8 13.2 13.2 16.8 12 22.2 10.8 16.8 7.2 13.2 1.8 12 7.2 10.8 10.8 7.2 12 1.8Z"/></svg>
+<svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="4.2" rx="2.1" fill="#8FD3B8"/><rect x="2" y="9.9" width="14" height="4.2" rx="2.1" fill="#9CC4EC"/><rect x="2" y="15.8" width="8" height="4.2" rx="2.1" fill="#C2B6EE"/></svg>
 <span class="logo">iCleaner</span>
 <span class="bsub" id="bsub">local workbench</span>
 </div>
@@ -489,9 +489,9 @@ body.drawer-open .drawer{transform:none}
 
 <main>
 <section class="hero" id="stageA">
-<span class="eyebrow">Any tabular paste</span>
-<h1>Mess in,<br><em>clarity out<span class="cdot">.</span></em></h1>
-<p class="sub">Paste a report exactly as you copied it — nav chrome, header row, tabs, Arabic names, the whole tangle. iCleaner sniffs the delimiter, finds the table inside the noise, infers each column's type, and shows you everything it intends to do before a single row is saved.</p>
+<span class="eyebrow">Claims report</span>
+<h1>Paste a claims report</h1>
+<p class="sub">The table is found inside the surrounding text, each column is typed, and every change is shown before it is saved.</p>
 <div class="sheet" id="aSheet">
 <div class="sh-head"><span class="sh-tag">Raw paste</span><span class="sh-count" id="aCount"><span class="d"></span><span id="aCountTxt">0 lines</span></span></div>
 <textarea id="aTa" spellcheck="false" placeholder="Paste the table here — tabs, commas, semicolons or aligned columns…"></textarea>
@@ -503,12 +503,12 @@ body.drawer-open .drawer{transform:none}
 </div>
 </div>
 </div>
-<p class="trust">Runs entirely in this page. Your data is stored in your browser only — nothing you paste is ever uploaded, no accounts.</p>
+<p class="trust">Stored in this browser only. Nothing is uploaded.</p>
 </section>
 
 <section class="stage-lib wrap" id="stageB" hidden>
 <div class="lib-head">
-<h1 class="lib-title"><span id="bigCount" data-v="0">0</span> <span id="bigWord">rows</span>, indexed<span class="dot">.</span></h1>
+<h1 class="lib-title"><span id="bigCount" data-v="0">0</span> <span id="bigWord">rows</span></h1>
 <p class="lib-sub" id="libSub"></p>
 </div>
 <div class="searchbar">
@@ -529,7 +529,7 @@ body.drawer-open .drawer{transform:none}
 <div class="pills" id="colPills"></div>
 <div class="ex-actions">
 <div class="dd" id="ddPreset">
-<button class="dd-btn" type="button"><span class="dd-lab">Preset</span><span class="dd-val">Visible columns</span><span class="dd-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button>
+<button class="dd-btn" type="button"><span class="dd-lab">Preset</span><span class="dd-val">ID · Name · Approval · Claim ID</span><span class="dd-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button>
 <div class="dd-pop"></div>
 </div>
 <label class="check"><input type="checkbox" id="exHeader" checked>Header row</label>
@@ -550,7 +550,7 @@ body.drawer-open .drawer{transform:none}
 <section class="d-sec">
 <h3 class="d-title">Search</h3>
 <label class="switch"><input type="checkbox" id="swFuzzy" checked><span class="track"></span><span class="swlab">Fuzzy typo tolerance</span></label>
-<p class="d-hint">One letter off still matches. Built on first miss, so it costs nothing until you need it.</p>
+<p class="d-hint">Matches words that are one letter off.</p>
 <h4 class="d-sub">Search inside these fields</h4>
 <div class="d-grid" id="gridSearch"></div>
 </section>
@@ -583,13 +583,13 @@ body.drawer-open .drawer{transform:none}
 <p class="d-hint">Everything lives in this browser's IndexedDB. Wiping is immediate and cannot be undone.</p>
 </section>
 </div>
-<div class="d-foot">iCleaner v2 · single file · fully local</div>
+<div class="d-foot">iCleaner · stored in this browser</div>
 </aside>
 
 <div class="modal" id="pasteModal" role="dialog" aria-modal="true" aria-label="Paste more">
 <div class="card">
 <div class="m-head"><span class="eyebrow">Paste more</span><button class="icon-btn" id="mClose" aria-label="Close"><span id="mcIco"></span></button></div>
-<p class="m-sub">Append another page, or a different report entirely. You'll see exactly what changes before anything is written.</p>
+<p class="m-sub">Add another page of the report. Changes are shown before anything is saved.</p>
 <div class="sheet" id="mSheet" style="box-shadow:none">
 <textarea id="mTa" spellcheck="false" style="min-height:160px" placeholder="Paste here…"></textarea>
 </div>
@@ -1054,10 +1054,22 @@ if(m.index===hlRe.lastIndex)hlRe.lastIndex++;
 return out+esc(t.slice(last));
 }
 
+const RX={nid:/national|^id$/i,name:/patient|name/i,appr:/status|approv/i,claim:/claim/i};
+const PSET=[{id:'inac',name:'ID · Name · Approval · Claim ID',rx:[RX.nid,RX.name,RX.appr,RX.claim]},{id:'cna',name:'Claim ID · Name · Approval',rx:[RX.claim,RX.name,RX.appr]}];
+function pick(ds,res){
+const out=[];
+for(const re of res){
+const c=ds.columns.find(x=>re.test(x.label)&&!out.includes(x.id));
+if(!c)return null;
+out.push(c.id);
+}
+return out;
+}
 const App={datasets:[],ds:null,rows:[],byKey:new Map(),view:[],ui:null,tally:{},changed:new Set(),undo:null,vcols:[],queryMs:0,busy:false};
 function defaultUI(ds){
+const all=ds.columns.map(c=>c.id),def=pick(ds,PSET[0].rx)||all;
 return{q:'',filters:{},changedOnly:false,sortKey:null,sortDir:1,fuzzy:true,exHeader:true,filterCols:null,
-exOrder:ds.columns.map(c=>c.id),exSel:ds.columns.filter(c=>c.visible).map(c=>c.id),scrollTop:0};
+exOrder:def.concat(all.filter(k=>!def.includes(k))),exSel:def.slice(),scrollTop:0};
 }
 function normalizeUI(ds,u){
 const d=defaultUI(ds);
@@ -1067,7 +1079,7 @@ const o={...d,...u};
 o.exOrder=(o.exOrder||[]).filter(k=>ids.has(k));
 for(const c of ds.columns)if(!o.exOrder.includes(c.id))o.exOrder.push(c.id);
 o.exSel=(o.exSel||[]).filter(k=>ids.has(k));
-if(!o.exSel.length)o.exSel=ds.columns.filter(c=>c.visible).map(c=>c.id);
+if(!o.exSel.length)o.exSel=d.exSel.slice();
 o.filters=o.filters||{};
 for(const k of Object.keys(o.filters))if(!ids.has(k))delete o.filters[k];
 if(o.sortKey&&!ids.has(o.sortKey))o.sortKey=null;
@@ -1348,15 +1360,11 @@ tableFoot.innerHTML=h;
 }
 const colPills=$('colPills'),exNote=$('exNote');
 function presets(){
-const all=App.ds.columns.map(c=>c.id);
-const vis=App.ds.columns.filter(c=>c.visible).map(c=>c.id);
-const keys=(App.ds.keyCols||[]).slice();
-const ke=keys.concat(App.ds.columns.filter(c=>c.type==='enum').map(c=>c.id));
-return[{id:'vis',name:'Visible columns',cols:vis},{id:'all',name:'All columns',cols:all},{id:'key',name:'Key & categories',cols:[...new Set(ke)]}];
+return PSET.map(p=>({id:p.id,name:p.name,cols:pick(App.ds,p.rx)})).concat({id:'all',name:'All columns',cols:App.ui.exOrder.slice()}).filter(p=>p.cols);
 }
 function presetId(){
-const sel=App.ui.exSel;
-for(const p of presets())if(p.cols.length===sel.length&&p.cols.every(k=>sel.includes(k)))return p.id;
+const sel=App.ui.exOrder.filter(k=>App.ui.exSel.includes(k));
+for(const p of presets())if(p.cols.length===sel.length&&p.cols.every((k,i)=>k===sel[i]))return p.id;
 return 'custom';
 }
 function renderExport(){
@@ -1599,7 +1607,7 @@ saveUI();renderExport();
 const ddPreset=makeDD($('ddPreset'),id=>{
 if(id==='custom')return;
 const p=presets().find(x=>x.id===id);
-if(p){App.ui.exSel=p.cols.slice();saveUI();renderExport()}
+if(p){App.ui.exSel=p.cols.slice();App.ui.exOrder=p.cols.concat(App.ui.exOrder.filter(k=>!p.cols.includes(k)));saveUI();renderExport()}
 });
 $('exHeader').addEventListener('change',e=>{App.ui.exHeader=e.target.checked;saveUI()});
 

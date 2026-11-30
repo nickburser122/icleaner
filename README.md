@@ -1,6 +1,7 @@
 # iCleaner
 
 Turns a pasted claims report into a table. It detects the delimiter, finds the table inside the surrounding text, infers each column type and shows what it will do before anything is saved. Results copy as TSV or download as `.tsv` or `.csv`.
+
 ## Entry
 
 - `index.html` — the whole app (markup, styles, script).
