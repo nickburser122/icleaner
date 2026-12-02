@@ -4,7 +4,9 @@ Turns a pasted claims report into a table. It detects the delimiter, finds the t
 
 ## Entry
 
-- `index.html` — the whole app (markup, styles, script).
+- `index.html` — the app and import workflow.
+- `claims-view.js` and `claims-view.css` — claim-status translation, presets and view controls.
+- Upstream: [nickburser122/icleaner](https://github.com/nickburser122/icleaner). This copy is in the project preview; no live URL was published.
 - `fonts/` — Instrument Sans, Spline Sans Mono, IBM Plex Sans Arabic (woff2, self-hosted).
 
 ## Flow
@@ -14,6 +16,14 @@ Turns a pasted claims report into a table. It detects the delimiter, finds the t
 3. Copy from the Copy bar at the top of the library. It sticks on desktop. Tap a column chip to include it, drag to reorder; the numbers show the copy order. The Columns menu holds presets and the header-row toggle. The download icon gives `.tsv` or `.csv`.
 
 Dropdowns are custom and placed against the viewport, opening upward when there is no room below. They show as bottom sheets on phones. There are no native selects.
+
+## View controls
+
+New claims datasets start with Status sorted A–Z, Pending hidden, and claim-status translation on. **Pending hidden · Show** reveals the excluded rows without changing other filters. **Filters** lets you search and select multiple values, including blanks, in any column. Values in the same column match as OR; conditions across columns match as AND. **Sort** includes ascending and descending for every column, including hidden ones.
+
+**Translate claim status** switches between the source wording and the four Arabic status labels: Pending → قيد الانتظار, Approved → موافقة, Follow ST Protocol → يتم اتباع البروتوكول, Rejected → رفض. “Under Review” and variants such as “In Review” and “Under Medical Review” count as Pending, so they are hidden until Pending rows are shown. Other recognized variants include “Awaiting decision”, “Approval granted”, and “Claim denied”. Unknown or ambiguous wording is kept as supplied. Translation applies to the view, copy and downloads, not to stored rows or other columns. Status sorting uses canonical English labels so it does not change when translation is toggled.
+
+**Restore defaults** restores translation, sorting and filters separately or together without deleting any rows. **Clear all data** opens an in-app confirmation before deleting local datasets. Settings contains the new-dataset preset preference, translation for the active dataset, and optional filter shortcuts.
 
 ## Sample data
 
@@ -25,15 +35,16 @@ Columns are matched by header label.
 
 | Preset | Columns, in order |
 | --- | --- |
-| ID · Name · Approval · Claim ID (default for new datasets) | National ID, Patient, Status, Claim ID |
+| ID · Status (default for new datasets) | National ID if available, otherwise a matching ID or Claim ID; then Status |
+| ID · Name · Approval · Claim ID | National ID, Patient, Status, Claim ID |
 | Claim ID · Name · Approval | Claim ID, Patient, Status |
 | All columns | every column |
 
-If a report lacks one of those headers, the presets that need it are hidden and the default falls back to all columns.
+Presets that need missing headers are hidden. If ID · Status does not match or is turned off in Settings, new datasets use the former default preset when it matches, or all columns otherwise. The setting does not change saved Copy selections.
 
 ## Storage
 
-Data is stored in the browser (IndexedDB); clearing site data removes it. Theme preference is in `localStorage` under `icleaner-theme`.
+Datasets, raw rows, and per-dataset view settings are stored in the browser's existing `icleaner` IndexedDB database. The theme and new-dataset preset preference are in `localStorage` under `icleaner-theme` and `icleaner-id-status-default`. Browser storage is scoped to the original site origin; copying the project does not move saved records between origins.
 
 ## Network and install
 
@@ -41,4 +52,4 @@ No network calls to other hosts; fonts and icons are local. Not installable; no 
 
 ## Not done
 
-- Preset column matching is tuned to the claims report headers only.
+- Preset and claim-status column matching are tuned to claims-report headers. New status wording can be added to the local matcher without changing stored data.

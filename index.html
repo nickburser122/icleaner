@@ -545,6 +545,7 @@ th .sar{transition:opacity .2s,transform .3s var(--ease)}
 @media (prefers-reduced-transparency:reduce){.top{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--paper)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<link rel="stylesheet" href="claims-view.css">
 </head>
 <body>
 
@@ -606,7 +607,14 @@ th .sar{transition:opacity .2s,transform .3s var(--ease)}
 <span class="kbd">/</span>
 <button class="qclear" id="qClear" aria-label="Clear search"><span id="qcIco"></span></button>
 </div>
+<div class="view-tools" aria-label="View controls">
 <div class="filters" id="filterBar"></div>
+<div class="view-actions">
+<button class="dd-btn" id="translateToggle" type="button" aria-pressed="true"><span>Translate claim status</span><span id="translateState" class="view-state">On</span></button>
+<div class="dd" id="ddRestore"><button class="dd-btn" type="button"><span class="dd-val">Restore defaults</span><span class="dd-chev" aria-hidden="true">⌄</span></button><div class="dd-pop"></div></div>
+<button class="btn quiet sm danger" id="clearData" type="button">Clear all data</button>
+</div>
+</div>
 <div class="tablewrap" id="tw">
 <div class="skel"><div class="sk"><i style="width:82%"></i><i style="width:64%"></i><i style="width:74%"></i><i style="width:52%"></i></div></div>
 <table id="tbl"><colgroup id="cg"></colgroup><thead id="thd"><tr></tr></thead><tbody id="tb"></tbody></table>
@@ -621,6 +629,13 @@ th .sar{transition:opacity .2s,transform .3s var(--ease)}
 <aside class="drawer" id="drawer">
 <div class="d-head"><span class="eyebrow">Settings</span><button class="icon-btn" id="dClose" aria-label="Close"><span id="dcIco"></span></button></div>
 <div class="d-body">
+<section class="d-sec">
+<h3 class="d-title">Copy &amp; claim status</h3>
+<label class="switch"><input type="checkbox" id="swNewPreset" checked><span class="track"></span><span class="swlab">Use ID · Status for new datasets</span></label>
+<p class="d-hint">Sets the initial Copy columns when both fields are present. Existing selections stay unchanged.</p>
+<label class="switch"><input type="checkbox" id="swTranslate" checked disabled><span class="track"></span><span class="swlab">Translate claim status for this dataset</span></label>
+<p class="d-hint">Only recognized claim statuses appear in Arabic in the table and copied or downloaded results. New datasets start with translation on, Pending hidden, and Status sorted A–Z.</p>
+</section>
 <section class="d-sec">
 <h3 class="d-title">Search</h3>
 <label class="switch"><input type="checkbox" id="swFuzzy" checked><span class="track"></span><span class="swlab">Fuzzy typo tolerance</span></label>
@@ -637,7 +652,7 @@ th .sar{transition:opacity .2s,transform .3s var(--ease)}
 <section class="d-sec" id="secFilterChips" hidden>
 <h3 class="d-title">Filter chips</h3>
 <div class="d-grid" id="gridFilters"></div>
-<p class="d-hint">Pick which categories show as filter chips above the table.</p>
+<p class="d-hint">Choose shortcuts for columns you filter often. Every column is always available under Filters.</p>
 </section>
 <section class="d-sec">
 <h3 class="d-title">This dataset</h3>
@@ -654,12 +669,39 @@ th .sar{transition:opacity .2s,transform .3s var(--ease)}
 <h3 class="d-title">Storage</h3>
 <p class="d-stat" id="dStore">—</p>
 <div class="d-actions"><button class="btn quiet sm danger" id="dWipe">Wipe all data</button></div>
-<p class="d-hint">Everything lives in this browser's IndexedDB. Wiping is immediate and cannot be undone.</p>
+<p class="d-hint">Everything lives in this browser's IndexedDB. Clearing all data requires confirmation and cannot be undone.</p>
 </section>
 </div>
 <div class="d-foot">iCleaner · stored in this browser</div>
 </aside>
 
+<div class="modal" id="filterModal" role="dialog" aria-modal="true" aria-label="Filters">
+<div class="card filter-card">
+<div class="m-head"><span class="eyebrow">Filters</span><button class="icon-btn" id="filterClose" type="button" aria-label="Close filters"><span aria-hidden="true">×</span></button></div>
+<p class="m-sub">Select any values within a column. Rows must match each column you filter.</p>
+<div class="filter-toggles">
+<label class="switch" id="filterPending"><input type="checkbox" id="filterPendingToggle"><span class="track"></span><span class="swlab">Hide Pending</span></label>
+<label class="switch" id="filterChanged"><input type="checkbox" id="filterChangedToggle"><span class="track"></span><span class="swlab">Changed only</span></label>
+</div>
+<div class="filter-layout">
+<div class="filter-columns" id="filterColumns" aria-label="Filter columns"></div>
+<div class="filter-fields">
+<div class="filter-heading"><strong id="filterColumnLabel"></strong><button class="linkbtn" type="button" id="filterClearColumn">Clear column</button></div>
+<input type="text" class="tinput" id="filterSearch" aria-label="Search filter values" placeholder="Search values…" autocomplete="off">
+<div class="filter-options" id="filterOptions"></div>
+<button class="btn quiet sm" type="button" id="filterMore" hidden>Show more values</button>
+</div>
+</div>
+<div class="m-actions filter-footer"><button class="btn primary" type="button" id="filterApply">Apply filters</button><button class="btn quiet" type="button" id="filterCancel">Cancel</button><button class="btn quiet" type="button" id="filterClearAll">Clear all filters</button></div>
+</div>
+</div>
+<div class="modal" id="clearModal" role="dialog" aria-modal="true" aria-label="Clear all data">
+<div class="card" style="width:min(460px,100%)">
+<div class="m-head"><span class="eyebrow">Clear all data</span></div>
+<p class="m-sub">Permanently delete every saved dataset and its rows from this browser. This cannot be undone.</p>
+<div class="m-actions"><button class="btn quiet" id="clearCancel" type="button">Cancel</button><button class="btn quiet danger" id="clearConfirm" type="button">Clear all data</button></div>
+</div>
+</div>
 <div class="modal" id="pasteModal" role="dialog" aria-modal="true" aria-label="Paste more">
 <div class="card">
 <div class="m-head"><span class="eyebrow">Paste more</span><button class="icon-btn" id="mClose" aria-label="Close"><span id="mcIco"></span></button></div>
@@ -734,6 +776,7 @@ th .sar{transition:opacity .2s,transform .3s var(--ease)}
 </div>
 
 <div class="toasts" id="toasts"></div>
+<script src="claims-view.js"></script>
 <script>
 const ROW_H=52,CARD_H=104,OVERSCAN=8,CHUNK=2000,DEL_TOKEN_CAP=140000,DEL_ENTRY_CAP=1600000,PREVIEW_N=10,MAX_FILTERS=3,PREFIX_CAP=2000;
 const TYPES=['int','number','code','date','duration','enum','text','longtext'];
@@ -1033,13 +1076,15 @@ const IDX={dict:new Map(),sorted:[],sortedDirty:true,del:null,delCapped:false,ms
 function idxReset(){IDX.dict=new Map();IDX.sorted=[];IDX.sortedDirty=true;IDX.del=null;IDX.delCapped=false}
 function idxAdd(){
 const t0=performance.now();
-const sc=[],tc=new Set();
+const sc=[],tc=new Set(),status=claimStatusColumn(App.ds)?.id;
 (App.ds?App.ds.columns:[]).forEach((c,i)=>{if(c.searchable){sc.push(i);if(c.type==='text'||c.type==='longtext')tc.add(i)}});
 const d=IDX.dict;
 for(let ri=0;ri<App.rows.length;ri++){
 const cells=App.rows[ri].cells;
 for(const i of sc){
+const shown=App.ui.translateStatus&&App.ds.columns[i].id===status?(STATUS_AR[statusKind(cells[i])]||cells[i]):cells[i];
 const toks=tokenize(cells[i]);
+if(shown!==cells[i])for(const token of tokenize(shown))if(!toks.includes(token))toks.push(token);
 for(const t of toks){let s=d.get(t);if(!s){s=new Set();d.set(t,s)}s.add(ri)}
 if(tc.has(i))for(let k=0;k<toks.length-1;k++){
 const bg=toks[k]+toks[k+1];
@@ -1129,7 +1174,13 @@ return out+esc(t.slice(last));
 }
 
 const RX={nid:/national|^id$/i,name:/patient|name/i,appr:/status|approv/i,claim:/claim/i};
-const PSET=[{id:'inac',name:'ID · Name · Approval · Claim ID',rx:[RX.nid,RX.name,RX.appr,RX.claim]},{id:'cna',name:'Claim ID · Name · Approval',rx:[RX.claim,RX.name,RX.appr]}];
+const PSET=[{id:'ids',name:'ID · Status',rx:null},{id:'inac',name:'ID · Name · Approval · Claim ID',rx:[RX.nid,RX.name,RX.appr,RX.claim]},{id:'cna',name:'Claim ID · Name · Approval',rx:[RX.claim,RX.name,RX.appr]}];
+function presetColumns(ds,p){
+if(p.rx)return pick(ds,p.rx);
+const status=claimStatusColumn(ds);
+const id=ds.columns.find(c=>/^(?:national id(?: number)?|national identification(?: number)?|nid)$/i.test(labelKey(c.label)))||ds.columns.find(c=>/^(?:id(?: number)?|patient id|member id)$/i.test(labelKey(c.label)))||ds.columns.find(c=>/^claim (?:id|number|no\.?)$/i.test(labelKey(c.label)));
+return status&&id&&status.id!==id.id?[id.id,status.id]:null;
+}
 function pick(ds,res){
 const out=[];
 for(const re of res){
@@ -1141,8 +1192,9 @@ return out;
 }
 const App={datasets:[],ds:null,rows:[],byKey:new Map(),view:[],ui:null,tally:{},changed:new Set(),undo:null,vcols:[],queryMs:0,busy:false};
 function defaultUI(ds){
-const all=ds.columns.map(c=>c.id),def=pick(ds,PSET[0].rx)||all;
-return{q:'',filters:{},changedOnly:false,sortKey:null,sortDir:1,fuzzy:true,exHeader:true,filterCols:null,
+const all=ds.columns.map(c=>c.id),status=claimStatusColumn(ds);
+const def=(presetDefaultEnabled()?presetColumns(ds,PSET[0]):null)||presetColumns(ds,PSET[1])||all;
+return{q:'',filters:{},changedOnly:false,hidePending:!!status,translateStatus:true,sortKey:status?.id||null,sortDir:1,fuzzy:true,exHeader:true,filterCols:null,
 exOrder:def.concat(all.filter(k=>!def.includes(k))),exSel:def.slice(),scrollTop:0};
 }
 function normalizeUI(ds,u){
@@ -1154,9 +1206,10 @@ o.exOrder=(o.exOrder||[]).filter(k=>ids.has(k));
 for(const c of ds.columns)if(!o.exOrder.includes(c.id))o.exOrder.push(c.id);
 o.exSel=(o.exSel||[]).filter(k=>ids.has(k));
 if(!o.exSel.length)o.exSel=d.exSel.slice();
-o.filters=o.filters||{};
-for(const k of Object.keys(o.filters))if(!ids.has(k))delete o.filters[k];
-if(o.sortKey&&!ids.has(o.sortKey))o.sortKey=null;
+o.filters=Object.fromEntries(Object.entries(o.filters||{}).filter(([k,v])=>ids.has(k)&&(Array.isArray(v)?v.length:typeof v==='string'&&v&&v!=='all')).map(([k,v])=>[k,Array.isArray(v)?v:[v]]));
+if(!Object.hasOwn(u,'hidePending')&&o.filters[d.sortKey]?.some(v=>statusKind(v)==='pending'))o.hidePending=false;
+if(!Object.hasOwn(u,'hidePending')&&!o.sortKey)o.sortKey=d.sortKey;
+if(o.sortKey&&!ids.has(o.sortKey))o.sortKey=d.sortKey;
 o.filterCols=Array.isArray(o.filterCols)?o.filterCols.filter(k=>ids.has(k)):null;
 return o;
 }
@@ -1164,16 +1217,19 @@ let uiT=null;
 function saveUI(){
 if(!App.ds)return;
 clearTimeout(uiT);
-uiT=setTimeout(()=>{App.ui.scrollTop=tw.scrollTop;savePref('ui:'+App.ds.id,App.ui)},350);
+App.ui.scrollTop=tw.scrollTop;
+const id=App.ds.id,ui=App.ui;
+uiT=setTimeout(()=>savePref('ui:'+id,ui),350);
 }
 const saveDataset=()=>App.ds?dbPut('datasets',App.ds).catch(()=>{}):null;
 
 function colIdx(id){return App.ds.columns.findIndex(c=>c.id===id)}
 function tallyOf(id){
 if(App.tally[id])return App.tally[id];
-const i=colIdx(id),m=new Map();
+const i=colIdx(id),m=new Map(),translate=App.ui.translateStatus&&isClaimStatus(App.ds.columns[i]);
 for(const r of App.rows){
-const raw=(r.cells[i]||'').trim();if(!raw)continue;
+const original=(r.cells[i]||'').trim();if(!original)continue;
+const raw=(translate&&STATUS_AR[statusKind(original)])||original;
 const k=raw.toLowerCase();
 const e=m.get(k)||{n:0,label:raw};e.n++;m.set(k,e);
 }
@@ -1184,8 +1240,9 @@ return out;
 const coll=new Intl.Collator(undefined,{numeric:true,sensitivity:'base'});
 const DUR_D={min:1/1440,mins:1/1440,minute:1/1440,minutes:1/1440,hour:1/24,hours:1/24,
 day:1,days:1,week:7,weeks:7,month:30.4375,months:30.4375,year:365.25,years:365.25};
-function sortVal(r,i,col){
+function sortVal(r,i,col,status){
 const v=r.cells[i]||'';
+if(status)return STATUS_EN[statusKind(v)]||v;
 if(col.type==='date')return dateTs(v,col.dayFirst);
 if(col.type==='duration'){
 const d=durVal(v);if(!d)return -Infinity;
@@ -1198,16 +1255,15 @@ function computeView(){
 const t0=performance.now();
 const res=runSearch(App.ui.q);
 let ids=res.idx?Array.from(res.idx):App.rows.map((_,i)=>i);
-const fEntries=Object.entries(App.ui.filters).filter(([,v])=>v&&v!=='all');
-if(fEntries.length){
-const pairs=fEntries.map(([id,v])=>[colIdx(id),v]);
-ids=ids.filter(i=>{const c=App.rows[i].cells;return pairs.every(([ci,v])=>(c[ci]||'').trim().toLowerCase()===v)});
-}
+const status=claimStatusColumn(App.ds),statusIndex=status?colIdx(status.id):-1;
+if(statusIndex>=0&&App.ui.hidePending)ids=ids.filter(i=>statusKind(App.rows[i].cells[statusIndex])!=='pending');
+const pairs=Object.entries(App.ui.filters).filter(([,v])=>v.length).map(([id,v])=>[colIdx(id),new Set(v)]);
+if(pairs.length)ids=ids.filter(i=>pairs.every(([ci,v])=>v.has(makeFilterKey(App.rows[i].cells[ci]))));
 if(App.ui.changedOnly)ids=ids.filter(i=>App.changed.has(App.rows[i].key));
 if(App.ui.sortKey){
 const ci=colIdx(App.ui.sortKey),col=App.ds.columns[ci];
-const numeric=['int','number','date','duration'].includes(col.type);
-const dec=ids.map(i=>[sortVal(App.rows[i],ci,col),i]);
+const numeric=ci!==statusIndex&&['int','number','date','duration'].includes(col.type);
+const dec=ids.map(i=>[sortVal(App.rows[i],ci,col,ci===statusIndex),i]);
 dec.sort((a,b)=>{
 if(numeric){
 const ba=a[0]===-Infinity,bb=b[0]===-Infinity;
@@ -1244,9 +1300,11 @@ if(/^(rejected|cancelled|canceled|failed|expired|no|out of stock)$/.test(k))retu
 let h=0;for(let i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))>>>0;
 return PAL[h%PAL.length];
 }
-function pillHTML(v){return '<span class="pill '+pillClass(v)+'"><span>'+hl(v)+'</span></span>'}
-function cellHTML(cells,col,i){
-const v=cells[i]||'';
+function pillHTML(v,raw=v,status=false){return '<span class="pill '+pillClass((status&&STATUS_EN[statusKind(raw)])||raw)+'"><span dir="auto">'+hl(v)+'</span></span>'}
+function cellHTML(cells,col,i,status){
+const raw=cells[i]||'';
+if(status)return '<td dir="auto">'+(raw?pillHTML(viewCell(col,raw),raw,true):'<span class="dash">—</span>')+'</td>';
+const v=raw;
 switch(col.type){
 case 'enum':return '<td>'+(v?pillHTML(v):'<span class="dash">—</span>')+'</td>';
 case 'duration':{const d=durVal(v);return '<td class="cn">'+(d?('<span>'+esc(String(d.n))+'</span><span class="unit">'+esc(d.unit)+'</span>'):hl(v))+'</td>'}
@@ -1261,7 +1319,8 @@ if(!r.prev)return '';
 const parts=[];
 for(const[id,old]of Object.entries(r.prev)){
 const i=colIdx(id);if(i<0)continue;
-parts.push(App.ds.columns[i].label+': '+old+' → '+(r.cells[i]||''));
+const col=App.ds.columns[i];
+parts.push(col.label+': '+viewCell(col,old)+' → '+viewCell(col,r.cells[i]||''));
 }
 if(!parts.length)return '';
 const when=r.updatedAt?new Date(r.updatedAt).toLocaleString():'';
@@ -1282,7 +1341,7 @@ return '<th data-k="'+x.c.id+'" class="'+cls+'" title="'+esc(x.c.label)+' · '+T
 }
 let rafP=null;
 function renderTableRows(){
-const vc=App.vcols,n=App.view.length,span=vc.length+1;
+const vc=App.vcols,n=App.view.length,span=vc.length+1,status=claimStatusColumn(App.ds)?.id;
 if(!n){
 tb.innerHTML='<tr><td class="empty" colspan="'+span+'">'+emptyHTML()+'</td></tr>';
 return;
@@ -1297,7 +1356,7 @@ const r=App.rows[App.view[p]];
 const chg=App.changed.has(r.key);
 const t=chg?rowTitle(r):'';
 out+='<tr data-p="'+p+'"'+(chg?' class="chg"':'')+(t?' title="'+esc(t)+'"':'')+'>';
-for(const x of vc)out+=cellHTML(r.cells,x.c,x.i);
+for(const x of vc)out+=cellHTML(r.cells,x.c,x.i,x.c.id===status);
 out+='<td class="tdx"><button class="rowcopy" data-p="'+p+'" title="Copy this row" aria-label="Copy this row">'+IC.copy+'</button></td></tr>';
 }
 if(end<n)out+='<tr class="spacer" style="height:'+((n-end)*ROW_H)+'px"><td colspan="'+span+'"></td></tr>';
@@ -1309,17 +1368,20 @@ if(!n){cardList.innerHTML='<div class="rc-empty">'+emptyHTML()+'</div>';return}
 const h=tw.clientHeight||600;
 const start=Math.max(0,Math.floor(tw.scrollTop/CARD_H)-OVERSCAN);
 const end=Math.min(n,start+Math.ceil(h/CARD_H)+OVERSCAN*2);
-const vc=App.vcols;
+const vc=App.vcols,statusId=claimStatusColumn(App.ds)?.id;
 let out='';
 if(start>0)out+='<div class="rc-spacer" style="height:'+(start*CARD_H)+'px"></div>';
 for(let p=start;p<end;p++){
 const r=App.rows[App.view[p]];
 const chg=App.changed.has(r.key);
-const title=vc[0]?hl(r.cells[vc[0].i]||''):'';
-const metas=vc.slice(1,3).map(x=>{
-const v=r.cells[x.i]||'';
-if(!v)return '';
-if(x.c.type==='enum')return pillHTML(v);
+const title=vc[0]?hl(viewCell(vc[0].c,r.cells[vc[0].i]||'')):'';
+const preview=vc.slice(1,3),status=vc.find(x=>x.c.id===statusId);
+if(status&&status!==vc[0]&&!preview.includes(status))preview[1]=status;
+const metas=preview.map(x=>{
+const raw=r.cells[x.i]||'';
+if(!raw)return '';
+const v=viewCell(x.c,raw);
+if(x.c.type==='enum'||x===status)return pillHTML(v,raw,x===status);
 return '<span class="rc-f"><b>'+esc(x.c.label)+':</b> '+hl(v)+'</span>';
 }).filter(Boolean).join('');
 out+='<div class="rowcard'+(chg?' chg':'')+'" data-p="'+p+'"><div class="rc-top"><div class="rc-title" dir="auto">'+(title||'<span class="dash">—</span>')+'</div><button class="rowcopy" data-p="'+p+'" aria-label="Copy this row">'+IC.copy+'</button><span class="rc-chev">'+IC.chevright+'</span></div><div class="rc-meta">'+(metas||'<span class="rc-f dim">No preview fields visible</span>')+'</div></div>';
@@ -1336,7 +1398,7 @@ if(r.suggest)h+='<button class="linkbtn" data-act="sug">Search “'+esc(r.sugges
 h+='<button class="linkbtn" data-act="clearq">Clear search</button></p>';
 return h;
 }
-return '<p class="e1">No rows with these filters.</p><p class="e2"><button class="linkbtn" data-act="resetf">Reset filters</button></p>';
+return '<p class="e1">No rows with these filters.</p><p class="e2"><button class="linkbtn" data-act="resetf">Clear filters</button></p>';
 }
 
 let ddReg=[];
@@ -1385,6 +1447,9 @@ ddReg.push(api);
 return api;
 }
 const filterBar=$('filterBar');
+const ddRestore=makeDD($('ddRestore'),restoreView);
+ddRestore.setItems([{v:'translation',label:'Restore translation'},{v:'sort',label:'Restore sorting'},{v:'filters',label:'Restore filters'},{sep:true},{v:'all',label:'Restore all view defaults'}]);
+function quickFilterIds(){return App.ui.filterCols??App.ds.columns.filter(c=>c.type==='enum').slice(0,MAX_FILTERS).map(c=>c.id)}
 function renderFilters(){
 closeAllDD();
 filterBar.innerHTML='';
@@ -1405,18 +1470,23 @@ sitems.push({v:c.id+'::desc',label:c.label+' ↓',sel:App.ui.sortKey===c.id&&App
 }
 sdd.setItems(sitems);
 sdd.setVal(App.ui.sortKey?(App.ds.columns[colIdx(App.ui.sortKey)].label+(App.ui.sortDir===1?' ↑':' ↓')):'Unsorted');
-const enumCols=App.ds.columns.filter(c=>c.type==='enum');
-const enums=Array.isArray(App.ui.filterCols)&&App.ui.filterCols.length?App.ui.filterCols.map(id=>enumCols.find(c=>c.id===id)).filter(Boolean):enumCols.slice(0,MAX_FILTERS);
-for(const c of enums){
-const wrap=document.createElement('div');
-wrap.className='dd';
-wrap.innerHTML='<button class="dd-btn" type="button"><span class="dd-lab">'+esc(c.label)+'</span><span class="dd-val">All</span><span class="dd-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button><div class="dd-pop"></div>';
-filterBar.appendChild(wrap);
-const cur=App.ui.filters[c.id]||'all';
-const dd=makeDD(wrap,v=>{App.ui.filters[c.id]=v;saveUI();renderAll()});
-const items=[{v:'all',label:'All',n:App.rows.length,sel:cur==='all'}].concat(tallyOf(c.id).map(t=>({v:t.k,label:t.label,n:t.n,sel:cur===t.k})));
-dd.setItems(items);
-dd.setVal((items.find(i=>i.sel)||{label:'All'}).label);
+const open=document.createElement('button');
+open.type='button';open.id='openFilters';open.className='dd-btn';open.setAttribute('aria-haspopup','dialog');
+open.innerHTML='<span>Filters</span><span class="view-state">'+filterTotal()+'</span>';
+open.addEventListener('click',()=>openFilters());filterBar.prepend(open);
+if(claimStatusColumn(App.ds)){
+const pending=document.createElement('button');pending.type='button';pending.id='pendingQuick';pending.className='chip'+(hasPendingFilter()?' on':'');
+pending.textContent=hasPendingFilter()?'Pending hidden · Show':'Pending visible · Hide';
+pending.addEventListener('click',()=>{App.ui.hidePending=!App.ui.hidePending;refreshClaimView();$('pendingQuick').focus({preventScroll:true})});
+filterBar.appendChild(pending);
+}
+const ids=[...new Set(quickFilterIds().concat(Object.keys(App.ui.filters)))];
+for(const id of ids){
+const c=App.ds.columns[colIdx(id)];if(!c)continue;
+const n=App.ui.filters[id]?.length||0,b=document.createElement('button');
+b.type='button';b.className='chip'+(n?' on':'');b.setAttribute('aria-haspopup','dialog');
+b.innerHTML='<span>'+esc(c.label)+'</span>'+(n?'<em>'+n+'</em>':'');
+b.addEventListener('click',()=>openFilters(id));filterBar.appendChild(b);
 }
 if(App.changed.size){
 const b=document.createElement('button');
@@ -1447,7 +1517,7 @@ tableFoot.innerHTML=h;
 }
 const colPills=$('colPills'),exNote=$('exNote');
 function presets(){
-return PSET.map(p=>({id:p.id,name:p.name,cols:pick(App.ds,p.rx)})).concat({id:'all',name:'All columns',cols:App.ui.exOrder.slice()}).filter(p=>p.cols);
+return PSET.map(p=>({id:p.id,name:p.name,cols:presetColumns(App.ds,p)})).concat({id:'all',name:'All columns',cols:App.ui.exOrder.slice()}).filter(p=>p.cols);
 }
 function presetId(){
 const sel=App.ui.exOrder.filter(k=>App.ui.exSel.includes(k));
@@ -1504,6 +1574,7 @@ computeVcols();
 if(!MOBILE&&headToo!==false)renderHead();
 renderRows();
 renderFilters();
+updateViewActions();
 renderFoot();
 renderExport();
 renderHeadline();
@@ -1563,7 +1634,7 @@ if(lb){
 const a=lb.dataset.act;
 if(a==='clearq')clearQ();
 else if(a==='sug')applySuggest();
-else if(a==='resetf'){App.ui.filters={};App.ui.changedOnly=false;saveUI();renderAll()}
+else if(a==='resetf'){App.ui.filters={};App.ui.hidePending=false;App.ui.changedOnly=false;refreshClaimView()}
 return;
 }
 const tr=e.target.closest('tr[data-p]');
@@ -1577,7 +1648,7 @@ if(lb){
 const a=lb.dataset.act;
 if(a==='clearq')clearQ();
 else if(a==='sug')applySuggest();
-else if(a==='resetf'){App.ui.filters={};App.ui.changedOnly=false;saveUI();renderAll()}
+else if(a==='resetf'){App.ui.filters={};App.ui.hidePending=false;App.ui.changedOnly=false;refreshClaimView()}
 return;
 }
 const card=e.target.closest('.rowcard');
@@ -1585,20 +1656,20 @@ if(card)openRowDetail(+card.dataset.p);
 });
 tableFoot.addEventListener('click',e=>{
 const lb=e.target.closest('.linkbtn');if(!lb)return;
-if(lb.dataset.act==='unsort'){App.ui.sortKey=null;saveUI();renderAll()}
+if(lb.dataset.act==='unsort')restoreView('sort')
 if(lb.dataset.act==='quar')openQuar();
 });
 
 let RD=null;
 function rowDetailHTML(r,chg){
 return App.ds.columns.map((c,i)=>{
-const raw=r.cells[i]||'';
+const raw=r.cells[i]||'',status=isClaimStatus(c),shown=viewCell(c,raw);
 let valHtml;
-if(c.type==='enum')valHtml=raw?('<span class="pill '+pillClass(raw)+'"><span>'+esc(raw)+'</span></span>'):'<span class="dash">—</span>';
+if(c.type==='enum'||status)valHtml=raw?pillHTML(shown,raw,status):'<span class="dash">—</span>';
 else if(c.type==='duration'){const d=durVal(raw);valHtml=d?(esc(String(d.n))+'<span class="unit">'+esc(d.unit)+'</span>'):esc(raw||'—')}
 else valHtml=esc(raw||'—');
 const prevRaw=chg&&r.prev?r.prev[c.id]:null;
-const prevHtml=prevRaw!=null?'<div class="rd-prev">was <span class="fr">'+esc(prevRaw||'—')+'</span></div>':'';
+const prevHtml=prevRaw!=null?'<div class="rd-prev">was <span class="fr">'+esc(viewCell(c,prevRaw||'—'))+'</span></div>':'';
 return '<div class="rd-row"><div class="rd-lab">'+esc(c.label)+'</div><div class="rd-val'+(RIGHT.has(c.type)?' cn':'')+'" dir="auto">'+valHtml+'</div>'+prevHtml+'</div>';
 }).join('');
 }
@@ -1707,7 +1778,7 @@ if(p){App.ui.exSel=p.cols.slice();App.ui.exOrder=p.cols.concat(App.ui.exOrder.fi
 const ddDl=makeDD($('ddDl'),v=>downloadAs(v));
 ddDl.setItems([{head:'Download'},{v:'tsv',label:'Tab-separated (.tsv)'},{v:'csv',label:'Comma-separated (.csv)'}]);
 
-function cleanCell(r,ci){return String(r.cells[ci]||'').replace(/[\t\n\r]+/g,' ').trim()}
+function cleanCell(r,ci){return String(viewCell(App.ds.columns[ci],r.cells[ci]||'')).replace(/[\t\n\r]+/g,' ').trim()}
 function joinLine(vals,fmt){
 if(fmt!=='csv')return vals.join('\t');
 return vals.map(v=>/[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v).join(',');
@@ -1796,15 +1867,18 @@ $('dClose').addEventListener('click',closeDrawer);
 
 const gridSearch=$('gridSearch'),gridVis=$('gridVis'),gridFilters=$('gridFilters');
 function renderSettings(){
+$('swNewPreset').checked=presetDefaultEnabled();
+$('swTranslate').disabled=!claimStatusColumn(App.ds);
+$('swTranslate').checked=!!claimStatusColumn(App.ds)&&App.ui.translateStatus;
 if(!App.ds){gridSearch.innerHTML='';gridVis.innerHTML='';$('secFilterChips').hidden=true;$('dStat').textContent='No dataset open';$('swFuzzy').disabled=true;return}
 $('swFuzzy').disabled=false;
 gridSearch.innerHTML=App.ds.columns.map(c=>'<label class="scheck"><input type="checkbox" data-sc="'+c.id+'"'+(c.searchable?' checked':'')+'><span>'+esc(c.label)+'</span></label>').join('');
 gridVis.innerHTML=App.ds.columns.map(c=>'<label class="scheck"><input type="checkbox" data-vc="'+c.id+'"'+(c.visible?' checked':'')+'><span>'+esc(c.label)+'</span></label>').join('');
-const enumCols=App.ds.columns.filter(c=>c.type==='enum');
-$('secFilterChips').hidden=!enumCols.length;
-if(enumCols.length){
-const fcSel=Array.isArray(App.ui.filterCols)?App.ui.filterCols:enumCols.slice(0,MAX_FILTERS).map(c=>c.id);
-gridFilters.innerHTML=enumCols.map(c=>'<label class="scheck"><input type="checkbox" data-fc="'+c.id+'"'+(fcSel.includes(c.id)?' checked':'')+'><span>'+esc(c.label)+'</span></label>').join('');
+const cols=App.ds.columns;
+$('secFilterChips').hidden=!cols.length;
+if(cols.length){
+const fcSel=quickFilterIds();
+gridFilters.innerHTML=cols.map(c=>'<label class="scheck"><input type="checkbox" data-fc="'+c.id+'"'+(fcSel.includes(c.id)?' checked':'')+'><span>'+esc(c.label)+'</span></label>').join('');
 }
 const key=(App.ds.keyCols||[]).map(id=>{const i=colIdx(id);return i<0?id:App.ds.columns[i].label}).join(' + ')||'content hash';
 $('dStat').textContent=nf(App.rows.length)+' rows · '+App.ds.columns.length+' cols · key: '+key+'\nindex '+IDX.ms.toFixed(1)+' ms · '+nf(IDX.dict.size)+' tokens';
@@ -1833,8 +1907,7 @@ c.visible=t.checked;
 saveDataset();renderAll();
 }
 if(t.dataset.fc){
-const enumCols=App.ds.columns.filter(c=>c.type==='enum');
-let sel=Array.isArray(App.ui.filterCols)?App.ui.filterCols.slice():enumCols.slice(0,MAX_FILTERS).map(c=>c.id);
+let sel=quickFilterIds().slice();
 if(t.checked){if(!sel.includes(t.dataset.fc))sel.push(t.dataset.fc)}else sel=sel.filter(k=>k!==t.dataset.fc);
 App.ui.filterCols=sel;
 saveUI();renderAll();
@@ -2113,8 +2186,8 @@ const cols=a.cols,rows=(d&&d.prepped?d.prepped:prepRows(a.body,cols,a.sink)).sli
 let h='<table><thead><tr>'+cols.map(c=>'<th>'+esc(c.label)+'</th>').join('')+'</tr></thead><tbody>';
 for(const r of rows){
 h+='<tr>'+cols.map((c,i)=>{
-const v=r.cells[i]||'';
-if(c.type==='enum')return '<td>'+(v?'<span class="pill '+pillClass(v)+'"><span>'+esc(v)+'</span></span>':'<span class="dash">—</span>')+'</td>';
+const raw=r.cells[i]||'',status=isClaimStatus(c,{columns:cols}),v=viewCell(c,raw,{columns:cols},RV.targetId&&RV.targetId===App.ds?.id?App.ui.translateStatus:true);
+if(c.type==='enum'||status)return '<td dir="auto">'+(v?'<span class="pill '+pillClass((status&&STATUS_EN[statusKind(raw)])||raw)+'"><span dir="auto">'+esc(v)+'</span></span>':'<span class="dash">—</span>')+'</td>';
 if(RIGHT.has(c.type))return '<td class="cn">'+esc(v)+'</td>';
 if(c.type==='code')return '<td class="mono">'+esc(v)+'</td>';
 return '<td dir="auto">'+esc(v)+'</td>';
@@ -2445,13 +2518,22 @@ if(App.datasets.length)await openDataset(App.datasets[App.datasets.length-1].id)
 else toHero();
 toast(name+' deleted','x');
 });
-armed($('dWipe'),'Wipe all data',async()=>{
+function askClearData(){closeDrawer();openModal('clearModal')}
+$('dWipe').addEventListener('click',askClearData);
+$('clearData').addEventListener('click',askClearData);
+$('clearCancel').addEventListener('click',()=>closeModal('clearModal'));
+$('clearConfirm').addEventListener('click',async()=>{
+const b=$('clearConfirm');b.disabled=true;
+try{
+clearTimeout(uiT);clearTimeout(sT);
 await dbWipe();
 App.datasets=[];App.undo=null;
-closeDrawer();
-toHero();
+closeModal('clearModal');toHero();$('aTa').focus({preventScroll:true});
 toast('All local data wiped','x');
+}catch{toast('Could not clear local data','x')}
+finally{b.disabled=false}
 });
+bindClaimView();
 
 $('swFuzzy').addEventListener('change',e=>{if(!App.ui){e.target.checked=!e.target.checked;return}App.ui.fuzzy=e.target.checked;saveUI();renderView()});
 
@@ -2467,6 +2549,14 @@ const results=[];
 const check=(name,cond,detail)=>results.push({name,pass:!!cond,detail:detail||''});
 App.datasets=[];
 const fx=selftestFixtures();
+const sampleSchema={columns:fx.header.map((label,i)=>({label,id:'c'+i}))};
+check('ID · Status selects National ID before Claim ID',presetColumns(sampleSchema,PSET[0])?.join(',')==='c4,c10');
+const variants=[[' Awaiting decision! ','pending'],['Approval granted','approved'],['Please follow the S.T. protocol','protocol'],['Claim denied','rejected'],['Not yet approved','pending'],['Conditionally approved',''],['Under Review','pending'],['Claim is under medical review','pending'],['Approved after review','']];
+check('Claim status recognizes wording variants but leaves ambiguous values unchanged',variants.every(([text,kind])=>statusKind(text)===kind));
+check('The translation is scoped to the claim status column',viewCell(sampleSchema.columns[10],'Approved',sampleSchema,true)===STATUS_AR.approved&&viewCell(sampleSchema.columns[3],'Approved',sampleSchema,true)==='Approved'&&viewCell(sampleSchema.columns[10],'Approved',sampleSchema,false)==='Approved');
+check('Under Review translates to the exact Pending label and preserves the raw wording when off',viewCell(sampleSchema.columns[10],'Under Review',sampleSchema,true)==='قيد الانتظار'&&viewCell(sampleSchema.columns[10],'Under Review',sampleSchema,false)==='Under Review');
+const migrated=normalizeUI(sampleSchema,{filters:{c10:'pending'},sortKey:'c2',exOrder:['c3','c10'],exSel:['c3','c10']});
+check('Existing status filters, sorting and Copy selections survive the settings upgrade',migrated.filters.c10[0]==='pending'&&!migrated.hidePending&&migrated.sortKey==='c2'&&migrated.exSel.join(',')==='c3,c10');
 const withChrome=[fx.header.join('\t'),'Search claims…',...fx.rows.map(r=>r.join('\t'))].join('\n');
 const noChrome=[fx.header.join('\t'),...fx.rows.map(r=>r.join('\t'))].join('\n');
 const comma=[fx.header.join(','),...fx.rows.map(r=>r.join(','))].join('\n');
