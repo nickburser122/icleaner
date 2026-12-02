@@ -6,6 +6,7 @@ Turns a pasted claims report into a table. It detects the delimiter, finds the t
 
 - `index.html` — the app and import workflow.
 - `claims-view.js` and `claims-view.css` — claim-status translation, presets and view controls.
+- `theme-terracotta.css` — the terracotta theme, loaded last. Light and dark palettes and the Filters panel layout live here.
 - Upstream: [nickburser122/icleaner](https://github.com/nickburser122/icleaner). This copy is in the project preview; no live URL was published.
 - `fonts/` — Instrument Sans, Spline Sans Mono, IBM Plex Sans Arabic (woff2, self-hosted).
 
@@ -19,7 +20,7 @@ Dropdowns are custom and placed against the viewport, opening upward when there 
 
 ## View controls
 
-New claims datasets start with Status sorted A–Z, Pending hidden, and claim-status translation on. **Pending hidden · Show** reveals the excluded rows without changing other filters. **Filters** lets you search and select multiple values, including blanks, in any column. Values in the same column match as OR; conditions across columns match as AND. **Sort** includes ascending and descending for every column, including hidden ones.
+New claims datasets start with Status sorted A–Z, Pending hidden, and claim-status translation on. **Pending hidden · Show** reveals the excluded rows without changing other filters. **Filters** lets you search and select multiple values, including blanks, in any column. Values in the same column match as OR; conditions across columns match as AND. Hide Pending and a Pending value in the Status filter cannot both be on: ticking a Pending value turns Hide Pending off, and turning Hide Pending on removes Pending values from the Status filter. A saved filter value that no longer exists in the data is listed with a count of 0 so it can be unticked. **Sort** includes ascending and descending for every column, including hidden ones.
 
 **Translate claim status** switches between the source wording and the four Arabic status labels: Pending → قيد الانتظار, Approved → موافقة, Follow ST Protocol → يتم اتباع البروتوكول, Rejected → رفض. “Under Review” and variants such as “In Review” and “Under Medical Review” count as Pending, so they are hidden until Pending rows are shown. Other recognized variants include “Awaiting decision”, “Approval granted”, and “Claim denied”. Unknown or ambiguous wording is kept as supplied. Translation applies to the view, copy and downloads, not to stored rows or other columns. Status sorting uses canonical English labels so it does not change when translation is toggled.
 

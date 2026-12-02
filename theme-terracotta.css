@@ -5,28 +5,28 @@
 
 /* ---------- 1. Palette (light) ---------- */
 :root,:root[data-theme="light"]{
---paper:#FBF5EF;--sheet:#FFFDFA;--sheet2:#F8EEE6;
---ink:#2A1F1A;--ink-soft:#5F4E45;--ink-faint:#806C61;
---line:#EEDDD0;--line-soft:#F5EAE1;
---accent:#BD5A36;--accent-deep:#9C4425;--accent-ring:rgba(189,90,54,.14);
---accent-soft:#FBE6DA;--accent-softer:#FDF1EA;
---honey:#FCE1C4;--on-accent:#FFF8F2;
---border-hover:#E0C6B5;--border-focus:#E1A385;--border-key:#EDB79C;
---thead-bg:#FBF2EA;--row-hover-bg:#FDF0E7;
---skel-a:#F3E5DA;--skel-b:#FBF3EC;--scroll-thumb:#E3CDBE;
+--paper:#FCF9F6;--sheet:#FFFEFD;--sheet2:#F8F3EE;
+--ink:#2B2420;--ink-soft:#62544C;--ink-faint:#7E6E64;
+--line:#EEE4DB;--line-soft:#F5EEE8;
+--accent:#AE5A3C;--accent-deep:#8F4429;--accent-ring:rgba(174,90,60,.12);
+--accent-soft:#F8E7DD;--accent-softer:#FCF3ED;
+--honey:#FBE6CF;--on-accent:#FFF8F2;
+--border-hover:#DFCDBF;--border-focus:#DDA88F;--border-key:#EBC3AE;
+--thead-bg:#FBF6F1;--row-hover-bg:#FCF3EC;
+--skel-a:#F3E9E0;--skel-b:#FBF6F1;--scroll-thumb:#E2D3C7;
 --warn-bg:#FCEFD9;--warn-border:#F0D6AA;--warn-text:#86561C;
---dot-idle:#E6D3C5;--dot-ok:#7FA36A;
---knob:#FFFFFF;--track-off:#E6D4C6;
---shadow-rgb:92,52,30;--sheen-a:.85;--scrim-rgb:48,26,16;--scrim-a:.26;--shadow-accent-rgb:156,68,37;
+--dot-idle:#E8DCD2;--dot-ok:#7FA36A;
+--knob:#FFFFFF;--track-off:#E7DBD1;
+--shadow-rgb:104,70,50;--sheen-a:.9;--scrim-rgb:60,38,26;--scrim-a:.2;--shadow-accent-rgb:143,68,41;
 --p-sage-c:#4F6E3A;--p-sage-b:#D3E0C2;--p-sage-bg:#EEF4E4;
 --p-amber-c:#8A5A12;--p-amber-b:#F0D9A8;--p-amber-bg:#FCF1DA;
 --p-slate-c:#4E6878;--p-slate-b:#D2DFE6;--p-slate-bg:#ECF2F5;
 --p-rose-c:#A2392B;--p-rose-b:#F0C8BE;--p-rose-bg:#FCEAE5;
 --p-lilac-c:#6E4B78;--p-lilac-b:#E2D0E6;--p-lilac-bg:#F5ECF6;
 --p-teal-c:#2F6C67;--p-teal-b:#C6E0DC;--p-teal-bg:#E8F3F1;
---p-neutral-c:var(--ink-soft);--p-neutral-b:var(--line);--p-neutral-bg:#F7EEE7;
---wash-a:#FBDCC8;--wash-b:#F4DCE8;--wash-c:#E3ECD6;
---spectrum:linear-gradient(90deg,#F4B98F,#E8876A,#D99AB4,#B7A6DA,#A7C9A6);
+--p-neutral-c:var(--ink-soft);--p-neutral-b:var(--line);--p-neutral-bg:#F8F2EC;
+--wash-a:#FBE7DA;--wash-b:#F3E6EE;--wash-c:#E9F0E0;
+--spectrum:linear-gradient(90deg,#F6C9A8,#EBA68D,#E0B4C6,#C5B9E0,#B9D3B8);
 --r-sm:12px;--r-md:16px;--r-lg:22px;--r-xl:28px;
 --rowh:56px;
 }
@@ -168,10 +168,10 @@ input[type=checkbox]:not(.switch input){border-radius:6px;width:19px;height:19px
 .searchbar>span{color:var(--accent)}
 
 /* Filter row: Filters button lives right next to the chips it controls */
-#filterBar{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:8px;padding:2px 2px 4px;scrollbar-width:none}
-#openFilters{order:-1;height:42px;padding:0 8px 0 14px;border-radius:999px;background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:600;gap:8px}
+#filterBar{display:flex;flex-wrap:wrap;overflow:visible;gap:8px;padding:2px 2px 4px}
+#openFilters{order:-1;height:42px;padding:0 8px 0 14px;border-radius:999px;background:var(--accent-soft);color:var(--accent-deep);border-color:var(--border-key);font-weight:600;gap:8px}
 #openFilters::before{content:"";width:16px;height:16px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M4 6h16M7 12h10M10 18h4'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M4 6h16M7 12h10M10 18h4'/%3E%3C/svg%3E") center/contain no-repeat}
-#openFilters:hover{background:var(--accent-deep);border-color:var(--accent-deep)}
+#openFilters:hover{background:var(--accent-softer);border-color:var(--border-focus)}
 #openFilters .view-state{background:var(--accent);color:var(--on-accent);min-width:24px;height:24px;padding:0 7px}
 #pendingQuick{border-style:dashed}
 #pendingQuick.on{border-style:solid;background:var(--p-amber-bg);border-color:var(--p-amber-b);color:var(--p-amber-c)}
@@ -208,9 +208,13 @@ tbody tr.chg td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
 
 /* ---------- 6. Filters: from "special menu" to a side panel ---------- */
 #filterModal .card{display:flex;flex-direction:column;gap:0}
+#filterModal .card>*,#filterModal .card::before{flex:none}
 #filterModal .m-head{order:0}
 #filterModal .m-sub{order:1;font-size:13px;margin-bottom:12px}
-#filterModal .filter-layout{order:2;flex:1;min-height:0}
+#filterModal .filter-layout{order:2;display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
+#filterModal .filter-layout>*,#filterModal .filter-fields>*{flex:none}
+#filterModal .filter-layout>.filter-fields{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
+#filterModal .filter-fields>.filter-options{flex:0 1 auto;min-height:96px;overflow:auto}
 #filterModal .filter-toggles{order:3}
 #filterModal .filter-footer{order:4}
 #filterModal .m-head .eyebrow{font-size:20px;letter-spacing:-.02em;text-transform:none;color:var(--ink);font-weight:650}
@@ -221,7 +225,7 @@ tbody tr.chg td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
 .filter-col{border-radius:999px;border:1px solid var(--line);background:var(--sheet);padding:7px 13px;font-size:13px;gap:7px}
 .filter-col span{white-space:nowrap}
 .filter-col:hover{background:var(--accent-softer);border-color:var(--border-key)}
-.filter-col[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.filter-col[aria-pressed=true]{background:var(--accent-soft);border-color:var(--border-focus);color:var(--accent-deep);box-shadow:0 0 0 3px var(--accent-ring)}
 .filter-col em{font-style:normal;font:600 11px/1 var(--f-mono);background:var(--accent);color:var(--on-accent);border-radius:999px;padding:3px 7px}
 .filter-heading strong{font-size:15px}
 .filter-options{border-radius:var(--r-md);background:var(--sheet2);border-color:var(--line-soft);padding:6px;max-height:none}
@@ -294,4 +298,6 @@ body:has(#filterModal.on) .scrim{background:rgba(var(--scrim-rgb),.12);backdrop-
 .view-actions::-webkit-scrollbar{display:none}
 .dock .btn.primary{width:100%}
 #filterModal .card{max-height:94dvh}
+.filter-columns{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:3px 16px}
+.filter-columns::-webkit-scrollbar{display:none}
 }

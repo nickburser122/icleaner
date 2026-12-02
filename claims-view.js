@@ -25,6 +25,12 @@ function presetDefaultEnabled(){try{return localStorage.getItem('icleaner-id-sta
 function makeFilterKey(v){return String(v??'').trim().toLowerCase()}
 function hasPendingFilter(){return Boolean(claimStatusColumn(App.ds)&&App.ui.hidePending)}
 function filterTotal(ui=App.ui){return Object.values(ui.filters).filter(v=>v.length).length+Number(ui.changedOnly)+Number(ui.hidePending&&!!claimStatusColumn(App.ds))}
+function stripPendingFilter(){
+const s=claimStatusColumn(App.ds),v=s&&App.ui.filters[s.id];
+if(!v)return;
+const keep=v.filter(k=>statusKind(k)!=='pending');
+if(keep.length)App.ui.filters[s.id]=keep;else delete App.ui.filters[s.id];
+}
 function restoreView(part){
 if(!App.ds)return;
 const d=defaultUI(App.ds);
@@ -73,6 +79,7 @@ for(const row of App.rows){
 const raw=row.cells[ci]??'',k=makeFilterKey(raw),entry=m.get(k);
 if(entry)entry.n++;else m.set(k,{k,raw,n:1});
 }
+for(const k of draftFilters.filters[id]||[])if(!m.has(k))m.set(k,{k,raw:k,n:0});
 return [...m.values()].sort((a,b)=>Number(!a.k)-Number(!b.k)||coll.compare(a.raw,b.raw)).map(v=>({...v,label:v.k?viewCell(col,v.raw):'(Blank)'}));
 }
 function renderFilterValues(){
@@ -100,6 +107,7 @@ $('filterOptions').addEventListener('change',e=>{
 if(e.target.dataset.option==null)return;
 const sel=draftFilters.filters[draftFilters.col]||=new Set(),k=draftFilters.visibleValues[+e.target.dataset.option].k;
 if(e.target.checked)sel.add(k);else sel.delete(k);
+if(e.target.checked&&draftFilters.hidePending&&isClaimStatus(App.ds.columns[colIdx(draftFilters.col)])&&statusKind(k)==='pending'){draftFilters.hidePending=false;$('filterPendingToggle').checked=false}
 $('filterColumnLabel').textContent=App.ds.columns[colIdx(draftFilters.col)].label+(sel.size?' · '+nf(sel.size)+' selected':'');
 $('filterClearColumn').disabled=!sel.size;
 renderFilterColumns();
@@ -107,7 +115,14 @@ renderFilterColumns();
 $('filterSearch').addEventListener('input',()=>{draftFilters.limit=FILTER_BATCH;renderFilterValues();$('filterOptions').scrollTop=0});
 $('filterMore').addEventListener('click',()=>{draftFilters.limit+=FILTER_BATCH;renderFilterValues();if($('filterMore').hidden)$('filterApply').focus()});
 $('filterClearColumn').addEventListener('click',()=>{delete draftFilters.filters[draftFilters.col];renderFilterColumns();renderFilterValues();$('filterSearch').focus()});
-$('filterPendingToggle').addEventListener('change',e=>{draftFilters.hidePending=e.target.checked});
+$('filterPendingToggle').addEventListener('change',e=>{
+draftFilters.hidePending=e.target.checked;
+const s=claimStatusColumn(App.ds),sel=s&&draftFilters.filters[s.id];
+if(!e.target.checked||!sel)return;
+let hit=false;
+for(const k of [...sel])if(statusKind(k)==='pending'){sel.delete(k);hit=true}
+if(hit){renderFilterColumns();renderFilterValues()}
+});
 $('filterChangedToggle').addEventListener('change',e=>{draftFilters.changedOnly=e.target.checked});
 $('filterClearAll').addEventListener('click',()=>{draftFilters.filters={};draftFilters.hidePending=draftFilters.changedOnly=false;$('filterPendingToggle').checked=$('filterChangedToggle').checked=false;renderFilterColumns();renderFilterValues()});
 $('filterApply').addEventListener('click',()=>{
