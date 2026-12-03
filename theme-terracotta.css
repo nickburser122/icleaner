@@ -296,3 +296,5 @@ body:has(#filterModal.on) .scrim{background:rgba(var(--scrim-rgb),.12);backdrop-
 .filter-columns{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:3px 16px}
 .filter-columns::-webkit-scrollbar{display:none}
 }
+::view-transition-old(root),::view-transition-new(root){animation-duration:.5s;animation-timing-function:cubic-bezier(.4,0,.2,1)}
+html.theming,html.theming *,html.theming *::before,html.theming *::after{transition:background-color .45s ease,color .45s ease,border-color .45s ease,box-shadow .45s ease,fill .45s ease,stroke .45s ease!important}

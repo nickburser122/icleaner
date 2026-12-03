@@ -18,6 +18,8 @@ Turns a pasted claims report into a table. It detects the delimiter, finds the t
 
 Dropdowns are custom and placed against the viewport, opening upward when there is no room below. They show as bottom sheets on phones. The header’s Theme dropdown is icon-only: a monitor for System, a sun for Light and a moon for Dark. The button shows the icon of the current mode, a sliding marker shows the selection, and System follows your device’s appearance setting. It opens as a small anchored menu on phones too.
 
+Switching between light and dark cross-fades the whole page over half a second (View Transitions, with a colour-transition fallback in browsers without it). The favicon bars grow in on load and after each toast, then return to the static SVG. Both are skipped under reduced motion. Check page: `_check-favicon.html`.
+
 ## View controls
 
 New claims datasets start with Status sorted A–Z, Pending hidden, and claim-status translation on. **Pending hidden · Show** reveals the excluded rows without changing other filters. **Filters** lets you search and select multiple values, including blanks, in any column. Values in the same column match as OR; conditions across columns match as AND. Hide Pending and a Pending value in the Status filter cannot both be on: ticking a Pending value turns Hide Pending off, and turning Hide Pending on removes Pending values from the Status filter. A saved filter value that no longer exists in the data is listed with a count of 0 so it can be unticked. **Sort** includes ascending and descending for every column, including hidden ones.

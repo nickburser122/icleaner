@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<style>html,body{margin:0;height:100%}iframe{display:block;width:100%;height:calc(100% - 150px);border:0}#bar{height:150px;font:12px/18px monospace;padding:6px 8px;background:#111;color:#fff;box-sizing:border-box;display:flex;gap:10px;align-items:flex-start}#bar img{width:96px;height:96px;background:#fff;flex:none}</style></head>
+<body><iframe id="f" src="index.html"></iframe><div id="bar"><img id="mid" alt=""><span id="out">running</span></div>
+<script>
+const f=document.getElementById('f'),bar=document.getElementById('bar'),out=document.getElementById('out'),wait=ms=>new Promise(r=>setTimeout(r,ms));
+f.addEventListener('load',async()=>{
+try{
+const d=f.contentDocument,link=d.querySelector('link[rel="icon"]');
+const seen=new Set();
+let mid='';
+for(let i=0;i<24;i++){const h=link.href;seen.add(h.slice(0,14)+h.length);if(h.startsWith('data:image/png'))mid=h;if(i===6&&mid)document.getElementById('mid').src=mid;await wait(60)}
+if(mid&&!document.getElementById('mid').src)document.getElementById('mid').src=mid;
+const end=link.href.slice(0,18);
+d.getElementById('btnTheme').click();
+await wait(300);
+d.querySelector('#themeMenu [data-v="dark"]').click();
+await wait(900);
+out.textContent='frames seen: '+seen.size+' | png frame: '+(mid?'yes':'no')+' | ends as: '+end+' | view transitions: '+(d.startViewTransition?'yes':'no')+' | theme: '+d.documentElement.getAttribute('data-theme')+' | theming class left: '+d.documentElement.classList.contains('theming')+' | theme-color: '+d.querySelector('meta[name="theme-color"]').content;
+}catch(e){out.textContent='ERROR '+e.message}
+bar.id='done';
+});
+</script></body></html>
