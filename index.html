@@ -40,6 +40,8 @@ mark{background:var(--honey);color:var(--ink);border-radius:3px;padding:0 1px;bo
 .logo{font:650 19px/1 var(--f-sans);letter-spacing:-.03em}
 .bsub{display:none;font:600 10px/1 var(--f-sans);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint);padding-left:12px;border-left:1px solid var(--line)}
 .top-actions{margin-left:auto;display:flex;gap:8px;align-items:center}
+#btnTheme{height:44px;gap:6px;padding-inline:10px;color:var(--ink-soft)}
+#themeMenu .dd-opt:focus-visible{outline:2px solid var(--border-focus);outline-offset:-2px;background:var(--accent-softer)}
 #ddDataset{order:3;flex-basis:100%}
 #ddDataset .dd-btn{width:100%;max-width:none}
 .lbl{display:none}
@@ -495,7 +497,10 @@ th .sar{transition:opacity .2s,transform .3s var(--ease)}
 <div class="top-actions">
 <button class="btn quiet sm" id="btnUndo" hidden><span id="unIco"></span><span class="lbl">Undo import</span></button>
 <button class="btn quiet sm" id="btnPasteMore" hidden><span id="pmIco"></span><span class="lbl">Paste more</span></button>
-<button class="icon-btn" id="btnTheme" type="button"><span id="themeIco"></span></button>
+<div class="dd" id="ddTheme">
+<button class="dd-btn" id="btnTheme" type="button" aria-label="Theme: System" aria-controls="themeMenu"><span id="themeIco" aria-hidden="true"></span><span class="dd-lab lbl">Theme</span><span class="dd-val lbl">System</span><span class="dd-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button>
+<div class="dd-pop" id="themeMenu" role="menu" aria-label="Theme" inert></div>
+</div>
 <button class="icon-btn" id="btnSettings" aria-label="Settings"><span id="setIco"></span></button>
 </div>
 </header>
@@ -787,31 +792,35 @@ async function dbWipe(){const d=await db();const t=d.transaction(['rows','datase
 const savePref=(k,v)=>dbPut('prefs',{k,v}).catch(()=>{});
 
 let MOBILE=matchMedia('(max-width:759.9px)').matches;
-function getThemePref(){try{const v=localStorage.getItem('icleaner-theme');return v==='light'||v==='dark'?v:'system'}catch(e){return 'system'}}
 function currentIsDark(){
 const attr=document.documentElement.getAttribute('data-theme');
 if(attr==='dark')return true;
 if(attr==='light')return false;
 return matchMedia('(prefers-color-scheme: dark)').matches;
 }
-const THEME_ORDER=['system','light','dark'],THEME_LABEL={system:'System',light:'Light',dark:'Dark'};
+const THEME_LABEL={system:'System',light:'Light',dark:'Dark'};
 function syncThemeChrome(){
 const dark=currentIsDark();
 const meta=document.querySelector('meta[name="theme-color"]');
 if(meta)meta.setAttribute('content',dark?'#17110E':'#FCF9F6');
 const ti=$('themeIco');if(ti)ti.innerHTML=dark?IC.moon:IC.sun;
-const cur=getThemePref(),next=THEME_ORDER[(THEME_ORDER.indexOf(cur)+1)%THEME_ORDER.length];
+const cur=document.documentElement.getAttribute('data-theme')||'system';
+const label='Theme: '+THEME_LABEL[cur];
 const btn=$('btnTheme');
-if(btn){const lab='Theme: '+THEME_LABEL[cur]+' — tap for '+THEME_LABEL[next];btn.setAttribute('aria-label',lab);btn.title=lab}
+btn.setAttribute('aria-label',label);
+btn.title=label;
+ddTheme.setVal(THEME_LABEL[cur]);
+themeItems.forEach(item=>{
+const selected=item.dataset.v===cur;
+item.classList.toggle('sel',selected);
+item.setAttribute('aria-checked',String(selected));
+});
 }
 function setTheme(v){
 try{if(v==='system')localStorage.removeItem('icleaner-theme');else localStorage.setItem('icleaner-theme',v)}catch(e){}
 if(v==='system')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',v);
 syncThemeChrome();
 }
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change',syncThemeChrome);
-syncThemeChrome();
-$('btnTheme').addEventListener('click',()=>{const cur=getThemePref();setTheme(THEME_ORDER[(THEME_ORDER.indexOf(cur)+1)%THEME_ORDER.length])});
 
 const DELIMS=[{d:'\t',label:'Tab'},{d:',',label:'Comma'},{d:';',label:'Semicolon'},{d:'|',label:'Pipe'},{d:'ws',label:'2+ spaces'}];
 function splitRecords(text,d){
@@ -1379,6 +1388,37 @@ onPick(o.dataset.v);
 ddReg.push(api);
 return api;
 }
+const themeButton=$('btnTheme'),themeMenu=$('themeMenu');
+const ddTheme=makeDD($('ddTheme'),setTheme);
+themeButton.setAttribute('aria-haspopup','menu');
+ddTheme.setItems(Object.entries(THEME_LABEL).map(([v,label])=>({v,label})));
+const themeItems=[...themeMenu.querySelectorAll('.dd-opt')];
+themeItems.forEach(item=>{item.setAttribute('role','menuitemradio');item.tabIndex=-1});
+const setThemeMenuOpen=ddTheme.setOpen;
+ddTheme.setOpen=v=>{
+if(ddTheme.open===v)return;
+const hadFocus=themeMenu.contains(document.activeElement);
+setThemeMenuOpen(v);
+themeMenu.inert=!v;
+if(v)(themeItems.find(item=>item.classList.contains('sel'))||themeItems[0]).focus({preventScroll:true});
+else if(hadFocus)themeButton.focus({preventScroll:true});
+};
+themeButton.addEventListener('keydown',e=>{
+if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;
+e.preventDefault();
+closeAllDD(ddTheme);
+ddTheme.setOpen(true);
+themeItems[e.key==='ArrowDown'?0:themeItems.length-1].focus();
+});
+themeMenu.addEventListener('keydown',e=>{
+const i=themeItems.indexOf(document.activeElement),n=themeItems.length;
+if(e.key==='Tab'){ddTheme.setOpen(false);return}
+if(e.key==='Escape'){e.preventDefault();e.stopPropagation();ddTheme.setOpen(false);return}
+const next=e.key==='ArrowDown'?(i+1)%n:e.key==='ArrowUp'?(i+n-1)%n:e.key==='Home'?0:e.key==='End'?n-1:-1;
+if(next!==-1){e.preventDefault();themeItems[next].focus()}
+});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',syncThemeChrome);
+syncThemeChrome();
 const filterBar=$('filterBar');
 const ddRestore=makeDD($('ddRestore'),restoreView);
 ddRestore.setItems([{v:'translation',label:'Restore translation'},{v:'sort',label:'Restore sorting'},{v:'filters',label:'Restore filters'},{sep:true},{v:'all',label:'Restore all view defaults'}]);
