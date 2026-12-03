@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<style>html,body{margin:0;height:100%}body{display:flex;flex-direction:column}iframe{display:block;width:100%;flex:1;min-height:0;border:0}#bar,#done{flex:none;font:12px/18px monospace;padding:2px 8px;background:#111;color:#fff}</style></head>
+<body><iframe id="f"></iframe><div id="bar">running</div>
+<script>
+const f=document.getElementById('f'),bar=document.getElementById('bar'),wait=ms=>new Promise(r=>setTimeout(r,ms));
+const N=+(new URLSearchParams(location.search).get('n')||30000);
+const st=['Pending','Approved','Rejected','Follow ST Protocol'];
+let text='Claim ID\tNational ID\tPatient\tStatus\tAmount\tDate\tProvider\tNotes\n';
+for(let i=0;i<N;i++)text+='C'+(100000+i)+'\t'+(1000000000+i)+'\tPatient '+i+'\t'+st[i%4]+'\t'+(i*37%5000)+'.50\t2026-0'+(1+i%9)+'-1'+(i%9)+'\tClinic '+(i%40)+'\tNote for row '+i+' with a longer free text value to test truncation in the preview\n';
+const run=src=>new Promise((res,rej)=>{
+f.onload=async()=>{
+try{
+const w=f.contentWindow,d=f.contentDocument;
+await wait(700);
+const ta=d.getElementById('aTa');
+ta.value=text;
+ta.dispatchEvent(new Event('input',{bubbles:true}));
+await wait(150);
+const t0=performance.now();
+d.getElementById('aReview').click();
+const m=d.getElementById('review');
+while(!m.classList.contains('on')){if(performance.now()-t0>40000)throw new Error('review did not open');await wait(50)}
+const ms=Math.round(performance.now()-t0);
+await wait(600);
+d.querySelector('#rvStats .stat').click();
+await wait(700);
+const inView=el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=w.innerHeight&&r.left>=0&&r.right<=w.innerWidth};
+const body=d.getElementById('rvBody');
+let worker='n/a';try{worker=String(w.eval('!!splitWorker'))}catch(e){}
+res({ms,worker,card:inView(m.querySelector('.card')),go:inView(d.getElementById('rvGo')),scroll:body.scrollHeight>body.clientHeight,nox:d.documentElement.scrollWidth<=w.innerWidth,sig:['rvSummary','rvKey','rvStats','rvPrev','rvPrevN'].map(id=>d.getElementById(id).textContent).join('|')});
+}catch(e){rej(e)}
+};
+f.src=src;
+});
+(async()=>{
+try{
+const a=await run('index.html'),b=await run('index.html?noworker=1');
+bar.textContent=N+' rows | worker:'+a.worker+' '+a.ms+'ms | noworker:'+b.worker+' '+b.ms+'ms | same:'+(a.sig===b.sig)+' | card in view:'+(a.card&&b.card)+' | Import visible:'+(a.go&&b.go)+' | body scrolls:'+b.scroll+' | no page overflow:'+b.nox+' | '+b.sig.split('|')[4];
+}catch(e){bar.textContent='ERROR '+e.message}
+bar.id='done';
+})();
+</script></body></html>

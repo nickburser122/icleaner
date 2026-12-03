@@ -13,12 +13,12 @@ Turns a pasted claims report into a table. It detects the delimiter, finds the t
 ## Flow
 
 1. Paste (or drop a text file) on the landing sheet.
-2. Review the import: delimiter, header, column types, key, new/changed rows. Selected Key checkboxes use the terracotta theme in light and dark mode, and so do the Settings and Filters checkboxes.
+2. Review the import: delimiter, header, column types, key, new/changed rows. The review sheet keeps its title and the Import/Cancel bar fixed and scrolls only the middle, so the buttons stay on screen for any row or column count. The preview shows the first 10 rows with a count of the total. Selected Key checkboxes use the terracotta theme in light and dark mode, and so do the Settings and Filters checkboxes.
 3. Copy from the Copy bar at the top of the library. It sticks on desktop. Tap a column chip to include it, drag to reorder; the numbers show the copy order. The Columns menu holds presets and the header-row toggle. The download icon gives `.tsv` or `.csv`.
 
 Dropdowns are custom and placed against the viewport, opening upward when there is no room below. They show as bottom sheets on phones. The header’s Theme dropdown is icon-only: a monitor for System, a sun for Light and a moon for Dark. The button shows the icon of the current mode, a sliding marker shows the selection, and System follows your device’s appearance setting. It opens as a small anchored menu on phones too.
 
-Switching between light and dark cross-fades the whole page over half a second (View Transitions, with a colour-transition fallback in browsers without it). The favicon bars grow in on load and after each toast, then return to the static SVG. Both are skipped under reduced motion. Check page: `_check-favicon.html`.
+Switching between light and dark cross-fades the whole page over half a second (View Transitions, with a colour-transition fallback in browsers without it). The logo bars sweep in on load and after each toast, in the header mark and the favicon together, with the same timing; the favicon then returns to the static SVG. All motion is skipped when the device asks for reduced motion or when Settings → Motion → Reduce motion is on. Check page: `_check-favicon.html`.
 
 ## View controls
 
@@ -47,11 +47,15 @@ Presets that need missing headers are hidden. If ID · Status does not match or 
 
 ## Storage
 
-Datasets, raw rows, and per-dataset view settings are stored in the browser's existing `icleaner` IndexedDB database. The theme and new-dataset preset preference are in `localStorage` under `icleaner-theme` and `icleaner-id-status-default`. Browser storage is scoped to the original site origin; copying the project does not move saved records between origins.
+Datasets, raw rows, and per-dataset view settings are stored in the browser's existing `icleaner` IndexedDB database. The theme and new-dataset preset preference are in `localStorage` under `icleaner-theme` and `icleaner-id-status-default`; the Reduce motion setting is under `icleaner-motion`. Browser storage is scoped to the original site origin; copying the project does not move saved records between origins.
 
 ## Network and install
 
 No network calls to other hosts; fonts and icons are local. Not installable; no service worker.
+
+## Performance
+
+Pastes of 120,000 characters or more are split and delimiter-sniffed in a Web Worker built from the page's own functions (no extra file, no network). The rest of the analysis runs on the page from those results, so the outcome is the same with or without the worker. If workers are unavailable, blocked or fail, the same functions run on the page instead. `index.html?noworker=1` forces that path. Split results are cached per paste, so changing the header, key or column types does not re-parse the text. Check page: `_check-review.html` (30,000 rows, with and without the worker; `?n=` changes the row count).
 
 ## Not done
 

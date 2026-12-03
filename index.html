@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script>(function(){try{var t=localStorage.getItem('icleaner-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}})();</script>
+<script>(function(){try{var t=localStorage.getItem('icleaner-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);if(localStorage.getItem('icleaner-motion')==='reduce')document.documentElement.setAttribute('data-motion','reduce')}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#FCF9F6">
@@ -493,15 +493,24 @@ th .sar{transition:opacity .2s,transform .3s var(--ease)}
 @media (pointer:coarse){.sheet textarea,.tinput,.ccard .clab{font-size:16px}}
 @media (prefers-reduced-transparency:reduce){.top{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--paper)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:root[data-motion=reduce] *,:root[data-motion=reduce] *::before,:root[data-motion=reduce] *::after{animation:none!important;transition:none!important}
+.mark.play rect{animation:barIn .52s cubic-bezier(.25,1,.5,1) both}
+.mark.play rect:nth-child(2){animation-delay:.12s}
+.mark.play rect:nth-child(3){animation-delay:.24s}
+@keyframes barIn{from{width:4.2px;opacity:.25}}
+.busybar{position:fixed;left:0;right:0;top:0;height:3px;z-index:3000;overflow:hidden;pointer-events:none}
+.busybar::after{content:"";position:absolute;inset:0;background:var(--spectrum);animation:busy 1.1s cubic-bezier(.45,0,.55,1) infinite}
+@keyframes busy{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
 </style>
 <link rel="stylesheet" href="claims-view.css">
 <link rel="stylesheet" href="theme-terracotta.css">
 </head>
 <body>
 
+<div class="busybar" id="busy" hidden></div>
 <header class="top">
 <div class="brand">
-<svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="4.2" rx="2.1" fill="#8FD3B8"/><rect x="2" y="9.9" width="14" height="4.2" rx="2.1" fill="#9CC4EC"/><rect x="2" y="15.8" width="8" height="4.2" rx="2.1" fill="#C2B6EE"/></svg>
+<svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="4.2" rx="2.1" fill="#E8876A"/><rect x="2" y="9.9" width="14" height="4.2" rx="2.1" fill="#F4B98F"/><rect x="2" y="15.8" width="8" height="4.2" rx="2.1" fill="#B7A6DA"/></svg>
 <span class="logo">iCleaner</span>
 <span class="bsub" id="bsub">local workbench</span>
 </div>
@@ -608,6 +617,11 @@ th .sar{transition:opacity .2s,transform .3s var(--ease)}
 <p class="d-hint">Choose shortcuts for columns you filter often. Every column is always available under Filters.</p>
 </section>
 <section class="d-sec">
+<h3 class="d-title">Motion</h3>
+<label class="switch"><input type="checkbox" id="setMotion"><span class="track"></span><span class="swlab">Reduce motion</span></label>
+<p class="d-hint">Turns off animations and transitions in iCleaner. Your device's reduced-motion setting is always respected.</p>
+</section>
+<section class="d-sec">
 <h3 class="d-title">This dataset</h3>
 <p class="d-stat" id="dStat">—</p>
 <div class="d-actions">
@@ -674,6 +688,7 @@ th .sar{transition:opacity .2s,transform .3s var(--ease)}
 <div class="modal" id="review" role="dialog" aria-modal="true" aria-label="Import review">
 <div class="card wide">
 <div class="m-head"><span class="eyebrow">Import review</span><button class="icon-btn" id="rvClose" aria-label="Close"><span id="rcIco"></span></button></div>
+<div class="rv-body" id="rvBody">
 <p class="m-sub" id="rvSummary"></p>
 <div class="rv-controls">
 <div class="dd" id="ddDelim"><button class="dd-btn" type="button"><span class="dd-lab">Delimiter</span><span class="dd-val">Tab</span><span class="dd-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button><div class="dd-pop"></div></div>
@@ -685,10 +700,11 @@ th .sar{transition:opacity .2s,transform .3s var(--ease)}
 <p class="rv-key" id="rvKey"></p>
 <div class="sec-lab">Columns</div>
 <div class="rv-cols" id="rvCols"></div>
-<div class="sec-lab">Preview</div>
+<div class="sec-lab">Preview<span id="rvPrevN"></span></div>
 <div class="prevwrap" id="rvPrev"></div>
 <div class="rv-stats" id="rvStats"></div>
 <div class="rv-detail" id="rvDetail" hidden></div>
+</div>
 <div class="m-actions">
 <button class="btn primary" id="rvGo">Import</button>
 <button class="btn quiet" id="rvCancel">Cancel</button>
@@ -841,7 +857,7 @@ try{if(v==='system')localStorage.removeItem('icleaner-theme');else localStorage.
 const root=document.documentElement;
 const apply=()=>{if(v==='system')root.removeAttribute('data-theme');else root.setAttribute('data-theme',v);syncThemeChrome()};
 const toDark=v==='dark'||(v==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);
-if(toDark===currentIsDark()||matchMedia('(prefers-reduced-motion: reduce)').matches){apply();return}
+if(toDark===currentIsDark()||motionOff()){apply();return}
 if(document.startViewTransition){document.startViewTransition(apply);return}
 root.classList.add('theming');
 apply();
@@ -850,8 +866,19 @@ themeTimer=setTimeout(()=>root.classList.remove('theming'),480);
 }
 const favLink=document.querySelector('link[rel="icon"]'),favSvg=favLink.href;
 let favRaf=0;
+const logoMark=document.querySelector('.mark'),setMotion=$('setMotion');
+function motionOff(){return document.documentElement.dataset.motion==='reduce'||matchMedia('(prefers-reduced-motion: reduce)').matches}
+try{setMotion.checked=localStorage.getItem('icleaner-motion')==='reduce'}catch(e){}
+setMotion.addEventListener('change',()=>{
+const on=setMotion.checked;
+try{if(on)localStorage.setItem('icleaner-motion','reduce');else localStorage.removeItem('icleaner-motion')}catch(e){}
+if(on)document.documentElement.dataset.motion='reduce';else delete document.documentElement.dataset.motion;
+});
 function playFavicon(){
-if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+if(motionOff())return;
+logoMark.classList.remove('play');
+void logoMark.getBoundingClientRect();
+logoMark.classList.add('play');
 const c=document.createElement('canvas');
 c.width=c.height=64;
 const g=c.getContext('2d');
@@ -862,13 +889,14 @@ let t0=0,last=-99;
 const step=now=>{
 if(!t0)t0=now;
 const t=now-t0;
-if(t>=820){favLink.href=favSvg;return}
+if(t>=780){favLink.href=favSvg;return}
 if(now-last>=32){
 last=now;
 g.setTransform(64/24,0,0,64/24,0,0);
 g.clearRect(0,0,24,24);
 bars.forEach(([y,w,col],i)=>{
-const p=Math.min(1,Math.max(0,(t-i*110)/520)),e=1-Math.pow(1-p,3);
+const p=Math.min(1,Math.max(0,(t-i*120)/520)),e=1-Math.pow(1-p,4);
+g.globalAlpha=Math.min(1,.25+p*3);
 g.fillStyle=col;
 g.beginPath();
 g.roundRect(3,y,4+(w-4)*e,4,2);
@@ -898,7 +926,7 @@ cur+=ch;
 if(cur!==''||row.length){row.push(cur);out.push(row)}
 return out.map(r=>r.map(x=>x.replace(/\u00A0/g,' ').trim())).filter(r=>r.some(x=>x!==''));
 }
-function sniff(text){
+function sniff(text,keep){
 let best=null;
 for(const c of DELIMS){
 const recs=splitRecords(text,c.d);
@@ -908,7 +936,7 @@ const m=modal(counts);
 if(m.value<2)continue;
 const consistency=m.count/counts.length;
 const score=consistency*Math.min(m.value,20)*Math.log2(m.count+1)*(c.d==='ws'?.85:1);
-if(!best||score>best.score)best={d:c.d,label:c.label,score};
+if(!best||score>best.score){best={d:c.d,label:c.label,score};if(keep){keep.d=c.d;keep.recs=recs}}
 }
 return best||{d:'\t',label:'Tab',score:0};
 }
@@ -2007,8 +2035,7 @@ function matchProfile(text){
 for(const ds of App.datasets){
 const p=ds.profile;if(!p)continue;
 let recs;
-if(RV&&RV.text===text){RV.cache=RV.cache||{};recs=RV.cache[p.delim]||(RV.cache[p.delim]=splitRecords(text,p.delim))}
-else recs=splitRecords(text,p.delim);
+recs=recsFor(text,p.delim);
 const target=p.labels.map(normLabel).join('\u0001');
 let hIdx=-1;
 for(let i=0;i<Math.min(recs.length,200);i++){
@@ -2031,16 +2058,71 @@ return{empty:false,delim:p.delim,delimLabel:(DELIMS.find(d=>d.d===p.delim)||{lab
 return null;
 }
 let RV=null;
+let SPLIT={text:null,recs:{},sn:null},splitWorker=null,splitSeq=0,rvPending=false;
+const splitJobs=new Map(),HEAVY=120000;
+function splitCache(text){if(SPLIT.text!==text)SPLIT={text,recs:{},sn:null};return SPLIT}
+function recsFor(text,d){const c=splitCache(text);return c.recs[d]||(c.recs[d]=splitRecords(text,d))}
+function sniffFor(text){
+const c=splitCache(text);
+if(!c.sn){const k={};c.sn=sniff(text,k);if(k.recs&&!c.recs[k.d])c.recs[k.d]=k.recs}
+return c.sn;
+}
+function getSplitWorker(){
+if(splitWorker!==null)return splitWorker;
+splitWorker=false;
+if(/[?&]noworker=1/.test(location.search))return false;
+try{
+const src='const DELIMS='+JSON.stringify(DELIMS)+';'+[modal,splitRecords,sniff].join(';')+';onmessage=e=>{const{id,text,delims,sn}=e.data,recs={},k={};const s=sn?sniff(text,k):null;if(k.recs)recs[k.d]=k.recs;for(const d of delims)if(!recs[d])recs[d]=splitRecords(text,d);postMessage({id,sn:s,recs})}';
+const w=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));
+w.onmessage=e=>{const j=splitJobs.get(e.data.id);if(j)j(e.data)};
+w.onerror=w.onmessageerror=()=>{splitWorker=false;[...splitJobs.values()].forEach(j=>j(null))};
+splitWorker=w;
+}catch(e){splitWorker=false}
+return splitWorker;
+}
+function prepSplit(text,extra){
+if(!text||text.length<HEAVY)return null;
+const c=splitCache(text);
+const need=[...new Set(App.datasets.map(d=>d.profile&&d.profile.delim).concat(extra||[]))].filter(d=>d&&!c.recs[d]);
+if(c.sn&&!need.length)return null;
+const w=getSplitWorker();
+if(!w)return null;
+return new Promise(res=>{
+const id=++splitSeq;
+const done=m=>{
+if(!splitJobs.delete(id))return;
+clearTimeout(t);
+if(m){const k=splitCache(text);if(m.sn&&!k.sn)k.sn=m.sn;for(const d in m.recs)if(!k.recs[d])k.recs[d]=m.recs[d]}
+res();
+};
+const t=setTimeout(()=>done(null),30000+text.length/50);
+splitJobs.set(id,done);
+try{w.postMessage({id,text,delims:need,sn:!c.sn})}catch(e){done(null)}
+});
+}
+function setBusy(v){rvPending=v;$('busy').hidden=!v;rvEl.prog.textContent=v?'Analysing…':''}
+function syncTargetDD(){
+const tgt=RV.targetId?App.datasets.find(x=>x.id===RV.targetId):null;
+ddTarget.setItems([{v:'new',label:'New dataset',sel:!RV.targetId}].concat(App.datasets.map(x=>({v:x.id,label:x.name,n:x.rowCount,sel:RV.targetId===x.id}))));
+ddTarget.setVal(tgt?tgt.name:'New dataset');
+rvEl.name.disabled=!!tgt;
+if(tgt)rvEl.name.value=tgt.name;
+}
+function blankRV(){
+rvEl.go.disabled=true;
+rvEl.warn.hidden=rvEl.detail.hidden=true;
+rvEl.key.innerHTML=rvEl.cols.innerHTML=rvEl.prev.innerHTML=rvEl.stats.innerHTML=rvEl.detail.innerHTML=rvEl.prevN.textContent='';
+rvEl.body.classList.add('blank');
+syncTargetDD();
+}
+function showDetail(){if(RV.detail&&!rvEl.detail.hidden)rvEl.detail.scrollIntoView({block:'nearest',behavior:motionOff()?'auto':'smooth'})}
 function analyze(text,forcedDelim,forcedHeader){
 if(forcedDelim==null&&forcedHeader==null&&!(RV&&RV.ignoreProfile)){
 const pm=matchProfile(text);if(pm)return pm;
 }
-const sn=forcedDelim?DELIMS.find(d=>d.d===forcedDelim):sniff(text);
+const sn=forcedDelim?DELIMS.find(d=>d.d===forcedDelim):sniffFor(text);
 let recs;
-if(RV&&RV.text===text){
-RV.cache=RV.cache||{};
-recs=RV.cache[sn.d]||(RV.cache[sn.d]=splitRecords(text,sn.d));
-}else recs=splitRecords(text,sn.d);
+recs=recsFor(text,sn.d);
 const iso=isolate(recs);
 if(!iso.runs.length)return{empty:true,delim:sn.d,delimLabel:sn.label,recs,dropped:recs.length,droppedLines:recs};
 const kept=new Set();
@@ -2105,8 +2187,14 @@ res.changed.push({key,cells:p.cells,flags:p.flags,prev,hash});
 }
 return res;
 }
-const rvEl={sum:$('rvSummary'),warn:$('rvWarn'),key:$('rvKey'),cols:$('rvCols'),prev:$('rvPrev'),stats:$('rvStats'),detail:$('rvDetail'),name:$('rvName'),header:$('rvHeader'),go:$('rvGo'),prog:$('rvProgress')};
-const ddDelim=makeDD($('ddDelim'),v=>{RV.forcedDelim=v==='ws'?'ws':v;RV.forcedHeader=null;recomputeRV()});
+const rvEl={sum:$('rvSummary'),warn:$('rvWarn'),key:$('rvKey'),cols:$('rvCols'),prev:$('rvPrev'),stats:$('rvStats'),detail:$('rvDetail'),name:$('rvName'),header:$('rvHeader'),go:$('rvGo'),prog:$('rvProgress'),prevN:$('rvPrevN'),body:$('rvBody')};
+const ddDelim=makeDD($('ddDelim'),v=>{
+RV.forcedDelim=v==='ws'?'ws':v;RV.forcedHeader=null;
+const rv=RV,p=prepSplit(rv.text,[rv.forcedDelim]);
+if(!p){recomputeRV();return}
+setBusy(true);
+p.then(()=>{setBusy(false);if(RV===rv)recomputeRV()});
+});
 const ddTarget=makeDD($('ddTarget'),v=>{RV.targetId=v==='new'?null:v;loadTarget().then(recomputeRV)});
 async function loadTarget(){
 if(!RV.targetId){RV.existingRows=new Map();return}
@@ -2115,6 +2203,13 @@ RV.existingRows=new Map(rows.map(r=>[r.key,r]));
 }
 function sigOf(cols){return cols.map(c=>c.label.toLowerCase()+':'+c.type).join('|')}
 function openReview(text,presetTarget,forceNew){
+if(rvPending)return;
+const p=prepSplit(text);
+if(!p){startReview(text,presetTarget,forceNew);return}
+setBusy(true);
+p.then(()=>{setBusy(false);startReview(text,presetTarget,forceNew)});
+}
+function startReview(text,presetTarget,forceNew){
 const a=analyze(text,null,null);
 if(a.empty){toast('No table found in that paste','x');return}
 RV={text,forcedDelim:null,forcedHeader:null,targetId:null,existingRows:new Map(),a,detail:null,name:'',overrides:null,ignoreProfile:false};
@@ -2125,7 +2220,7 @@ match=App.datasets.find(d=>sigOf(d.columns)===sig)||(presetTarget?App.datasets.f
 }
 RV.targetId=(!forceNew&&match)?match.id:null;
 rvEl.name.value=(!forceNew&&match)?match.name:suggestName(a);
-loadTarget().then(()=>{recomputeRV();openModal('review')});
+loadTarget().then(()=>{recomputeRV();rvEl.body.scrollTop=0;openModal('review')});
 }
 function suggestName(a){
 if(a.hasHeader){const l=a.cols.slice(0,2).map(c=>c.label).join(' · ');if(l.trim())return l.slice(0,40)}
@@ -2133,7 +2228,13 @@ return 'Dataset '+(App.datasets.length+1);
 }
 function recomputeRV(){
 const a=analyze(RV.text,RV.forcedDelim,RV.forcedHeader);
-if(a.empty){rvEl.sum.textContent='No table found with this delimiter.';rvEl.go.disabled=true;return}
+if(a.empty){
+rvEl.sum.textContent='No table found with this delimiter.';
+blankRV();
+ddDelim.setItems(DELIMS.map(x=>({v:x.d,label:x.label,sel:x.d===a.delim})));
+ddDelim.setVal(a.delimLabel);
+return;
+}
 const tgt=RV.targetId?App.datasets.find(x=>x.id===RV.targetId):null;
 if(tgt){
 const rec=reconcileTarget(a,tgt);
@@ -2141,7 +2242,7 @@ if(!rec.ok){
 RV.a=a;RV.d=null;
 rvEl.sum.textContent='This paste has '+rec.paste+' columns but “'+tgt.name+'” has '+rec.target+'. Import blocked to avoid corrupting the dataset — switch to “New dataset” or check the delimiter.';
 rvEl.go.disabled=true;
-rvEl.warn.hidden=true;rvEl.key.innerHTML='';rvEl.cols.innerHTML='';rvEl.prev.innerHTML='';rvEl.stats.innerHTML='';rvEl.detail.innerHTML='';
+blankRV();
 ddDelim.setItems(DELIMS.map(x=>({v:x.d,label:x.label,sel:x.d===a.delim})));
 ddDelim.setVal(a.delimLabel);
 return;
@@ -2152,6 +2253,7 @@ applyOverrides(a);
 RV.overrides=null;
 }
 RV.a=a;
+rvEl.body.classList.remove('blank');
 const d=diff(a,RV.existingRows);
 RV.d=d;
 rvEl.go.disabled=!(d.new.length||d.changed.length||d.quarantine.length);
@@ -2221,7 +2323,8 @@ else c.dayFirst=v==='1';
 snapOverrides(RV.a);recomputeRV();
 }
 function renderRVPrev(a,d){
-const cols=a.cols,rows=(d&&d.prepped?d.prepped:prepRows(a.body,cols,a.sink)).slice(0,PREVIEW_N);
+const cols=a.cols,all=d&&d.prepped?d.prepped:prepRows(a.body,cols,a.sink),rows=all.slice(0,PREVIEW_N);
+rvEl.prevN.textContent=all.length>rows.length?'first '+rows.length+' of '+nf(all.length)+' rows':all.length>1?'all '+all.length+' rows':all.length?'1 row':'';
 let h='<table><thead><tr>'+cols.map(c=>'<th>'+esc(c.label)+'</th>').join('')+'</tr></thead><tbody>';
 for(const r of rows){
 h+='<tr>'+cols.map((c,i)=>{
@@ -2232,6 +2335,7 @@ if(c.type==='code')return '<td class="mono">'+esc(v)+'</td>';
 return '<td dir="auto">'+esc(v)+'</td>';
 }).join('')+'</tr>';
 }
+if(!rows.length)h+='<tr><td class="rv-empty" colspan="'+cols.length+'">No data rows in this paste</td></tr>';
 rvEl.prev.innerHTML=h+'</tbody></table>';
 }
 function renderRVStats(d){
@@ -2267,11 +2371,12 @@ rvEl.detail.innerHTML=h;
 rvEl.stats.addEventListener('click',e=>{
 const b=e.target.closest('.stat');if(!b)return;
 RV.detail=RV.detail===b.dataset.s?null:b.dataset.s;
+requestAnimationFrame(showDetail);
 renderRVStats(RV.d);
 });
 rvEl.sum.addEventListener('click',e=>{
 const dl=e.target.closest('[data-act="dropped"]');
-if(dl){RV.detail=RV.detail==='dropped'?null:'dropped';renderRVStats(RV.d);return}
+if(dl){RV.detail=RV.detail==='dropped'?null:'dropped';renderRVStats(RV.d);showDetail();return}
 const rp=e.target.closest('[data-act="reprofile"]');
 if(rp){RV.ignoreProfile=true;recomputeRV();return}
 });
