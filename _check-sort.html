@@ -1,5 +1,29 @@
 <!DOCTYPE html>
-<html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;background:#222}body{display:flex;flex-direction:column}iframe{display:block;width:var(--w,100%);flex:1;min-height:0;border:0;background:#fff}#bar{flex:none;font:11px/15px monospace;padding:4px 8px;background:#111;color:#fff;white-space:pre-wrap;max-height:120px;overflow:auto}</style></head>
-<body><div id="bar">running</div><iframe id="f"></iframe>
-<script>window.STAGE='sorted'</script>
-<script src="_check-table.js"></script></body></html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<style>html,body{margin:0;height:100%}iframe{display:block;width:100%;height:calc(100% - 22px);border:0}#bar{height:22px;font:12px/22px monospace;padding:0 8px;background:#111;color:#fff;white-space:nowrap;overflow:hidden}</style></head>
+<body><iframe id="f" src="index.html"></iframe><div id="bar">running</div>
+<script>
+const f=document.getElementById('f'),bar=document.getElementById('bar'),wait=ms=>new Promise(r=>setTimeout(r,ms)),mode='sort';
+f.addEventListener('load',async()=>{
+try{
+const d=f.contentDocument,w=f.contentWindow;
+await wait(700);
+d.getElementById('aSample').click();
+await wait(800);
+if(mode==='review'){bar.textContent='review open';bar.id='done';return}
+d.getElementById('rvGo').click();
+await wait(1800);
+if(mode==='table'){bar.textContent='rows: '+d.querySelectorAll('#tb tr').length+' | view: '+w.App.view.length;bar.id='done';return}
+d.getElementById('openSort').click();
+await wait(500);
+d.querySelector('#sortAdd [data-column]').click();
+await wait(400);
+d.querySelector('.sort-rule:last-child [data-dir="-1"]').click();
+await wait(500);
+const rules=[...d.querySelectorAll('.sort-rule')].map(li=>li.querySelector('.sort-name span').textContent+(li.querySelector('.sort-seg').dataset.d==='1'?' asc':' desc'));
+if(mode==='apply'){d.getElementById('sortApply').click();await wait(700);bar.textContent='applied: '+JSON.stringify(w.App.ui.sorts)+' | head: '+d.querySelectorAll('#thd th.s').length}
+else bar.textContent='levels: '+rules.join(' > ');
+}catch(e){bar.textContent='ERROR '+e.message}
+bar.id='done';
+});
+</script></body></html>

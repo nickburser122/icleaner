@@ -410,7 +410,12 @@ thead th.thx{padding:0}
 #sortModal.on .card{transform:none}
 #sortModal .filter-footer{bottom:0;margin:16px -22px 0;padding:14px 22px 18px}
 body:has(#sortModal.on) .scrim{background:rgba(var(--scrim-rgb),.12);backdrop-filter:none}
+#filterModal .card,#sortModal .card{opacity:0;transition:transform .42s cubic-bezier(.22,1,.36,1),opacity .26s ease,background-color .25s}
+#filterModal.on .card,#sortModal.on .card{opacity:1}
 }
+.sort-seg button:focus-visible,.sort-mv button:focus-visible,.sort-del:focus-visible,.sort-grip:focus-visible{outline:2px solid var(--border-focus);outline-offset:1px}
+.sort-chip{transition:background-color .2s var(--ease),border-color .2s var(--ease),transform .18s var(--ease)}
+.sort-chip:active{transform:scale(.96)}
 @media (max-width:759.9px){
 #sortModal .card{height:min(90dvh,680px);max-height:94dvh}
 #openSort .sort-sum{display:none}
