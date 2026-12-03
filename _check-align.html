@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;height:100%;background:#111}iframe{display:block;height:660px;border:0;background:#fff}#bar{font:11px/15px monospace;padding:4px 8px;background:#111;color:#fff;white-space:pre-wrap}</style></head>
+<body><iframe id="f" src="index.html" width="1280"></iframe><div id="bar">running</div>
+<script>
+const f=document.getElementById('f'),bar=document.getElementById('bar'),wait=ms=>new Promise(r=>setTimeout(r,ms));
+const frame=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+f.addEventListener('load',async()=>{
+try{
+const d=f.contentDocument,w=f.contentWindow;
+await wait(800);
+d.getElementById('aSample').click();
+await wait(900);
+d.getElementById('rvGo').click();
+await wait(2600);
+const widths=[760,800,860,900,960,1000,1040,1100,1180,1280];
+const out=[];
+for(const W of widths){
+f.width=W;
+await wait(260);
+await frame();
+const sb=d.querySelector('.searchbar'),fb=d.getElementById('filterBar');
+const chips=[...fb.querySelectorAll('.chip')];
+const sortDd=fb.querySelector('.dd'),sortBtn=sortDd&&sortDd.querySelector('.dd-btn');
+const r=x=>x?x.getBoundingClientRect():null;
+const s=r(sb),F=r(fb),c=chips.length?r(chips[0]):null,sd=r(sortBtn);
+const rows=new Set(chips.map(x=>Math.round(r(x).top)));
+out.push(W+': sb.h='+(s?Math.round(s.height):'-')+' fb.h='+(F?Math.round(F.height):'-')
++' chipTop-SbTop='+(c&&s?Math.round(c.top-s.top):'-')
++' sortTop-SbTop='+(sd&&s?Math.round(sd.top-s.top):'-')
++' chipLines='+rows.size
++' sortBottom-chipBottom='+(sd&&c?Math.round(sd.bottom-c.bottom):'-'));
+}
+bar.textContent=out.join('\n');
+}catch(e){bar.textContent='ERROR '+e.message}
+bar.id='done';
+});
+</script></body></html>

@@ -22,7 +22,7 @@
 --wash-a:#FBE7DA;--wash-b:#F3E6EE;--wash-c:#E9F0E0;
 --spectrum:linear-gradient(90deg,#F6C9A8,#EBA68D,#E0B4C6,#C5B9E0,#B9D3B8);
 --r-sm:12px;--r-md:16px;--r-lg:22px;--r-xl:28px;
---rowh:56px;
+--rowh:56px;--cardh:108px;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
 --paper:#17110E;--sheet:#1F1814;--sheet2:#261D18;
@@ -135,7 +135,7 @@ input[type=checkbox]:not(.switch input){border-radius:6px;width:19px;height:19px
 .stage-lib .searchbar{grid-area:search}
 #filterBar{grid-area:filters;margin:0!important}
 .view-actions{grid-area:actions}
-#tw{grid-area:table}
+#tfx{grid-area:table;min-width:0}
 #tableFoot{grid-area:foot}
 
 .lib-title{font-weight:650;letter-spacing:-.045em}
@@ -164,14 +164,14 @@ input[type=checkbox]:not(.switch input){border-radius:6px;width:19px;height:19px
 .searchbar .qclear{border-radius:999px}
 .searchbar .qclear:hover{background:var(--accent-softer);color:var(--accent-deep)}
 
-#filterBar{display:flex;flex-wrap:wrap;overflow:visible;gap:8px;padding:2px 2px 4px}
+#filterBar{display:flex;flex-wrap:wrap;overflow:visible;gap:8px;padding:0 2px 4px}
 #openFilters{order:-1;height:44px;padding:0 8px 0 14px;border-radius:999px;background:var(--accent-soft);color:var(--accent-deep);border-color:var(--border-key);font-weight:600;gap:8px}
 #openFilters::before{content:"";width:16px;height:16px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M4 6h16M7 12h10M10 18h4'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M4 6h16M7 12h10M10 18h4'/%3E%3C/svg%3E") center/contain no-repeat}
 #openFilters:hover{background:var(--accent-softer);border-color:var(--border-focus)}
 #openFilters .view-state{background:var(--accent);color:var(--on-accent);min-width:24px;height:24px;padding:0 7px}
 #pendingQuick{border-style:dashed}
 #pendingQuick.on{border-style:solid;background:var(--p-amber-bg);border-color:var(--p-amber-b);color:var(--p-amber-c)}
-#filterBar .chip{height:44px}
+#filterBar .chip,#filterBar .dd-btn{height:44px}
 #filterBar .fmeta{margin-left:auto;align-self:center;padding:0 6px;color:var(--ink-faint)}
 
 .view-actions{gap:6px;justify-content:flex-start}
@@ -194,7 +194,7 @@ tbody tr:hover td{background:var(--row-hover-bg)}
 tbody tr.chg td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
 .pill{border-radius:999px;padding:4px 11px;font-weight:600;font-size:12.5px}
 .rowcopy:hover{color:var(--accent);border-color:var(--border-key);background:var(--accent-softer)}
-.rowcard{height:108px}
+.rowcard{height:var(--cardh)}
 .rowcard:active{background:var(--accent-softer)}
 .rc-title{font-weight:600}
 .e1{color:var(--ink)}
@@ -294,8 +294,8 @@ tbody tr.chg td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
 .dock .btn.primary{min-height:44px}
 .dock .dd-icon{width:44px;height:44px}
 .dock-act .dd-btn{height:44px}
-.searchbar{height:44px}
-#filterBar{flex-wrap:wrap;overflow:visible}
+.searchbar{height:44px;align-self:start}
+#filterBar{flex-wrap:wrap;overflow:visible;align-self:start}
 .dd-pop{border-radius:16px;padding:6px}
 .drawer{top:10px;bottom:10px;right:10px;border-radius:var(--r-xl);border:1px solid var(--line);height:auto}
 .modal .card{border-radius:var(--r-xl)}
