@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#FCF9F6">
-<title>iCleaner</title>
+<title>iCleaner — Paste a report, get a clean table</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3' y='4' width='18' height='4' rx='2' fill='%23E8876A'/%3E%3Crect x='3' y='10' width='13' height='4' rx='2' fill='%23F4B98F'/%3E%3Crect x='3' y='16' width='8' height='4' rx='2' fill='%23B7A6DA'/%3E%3C/svg%3E">
 <meta name="description" content="Turns a pasted claims report into a clean table.">
 <link rel="preload" href="fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
@@ -649,6 +649,25 @@ th .sar{transition:opacity .2s,transform .3s var(--ease)}
 <div class="d-foot">iCleaner · stored in this browser</div>
 </aside>
 
+<div class="modal" id="sortModal" role="dialog" aria-modal="true" aria-labelledby="sortTitle">
+<div class="card filter-card sort-card">
+<div class="m-head"><span class="eyebrow" id="sortTitle">Sort</span><button class="icon-btn" id="sortClose" type="button" aria-label="Close sort"><span aria-hidden="true">×</span></button></div>
+<p class="m-sub">Rows follow the first level; each next level breaks ties. Drag a level to change its priority.</p>
+<div class="sort-body" id="sortBody">
+<div class="sort-heading"><strong>Sort levels</strong><span class="sort-count" id="sortCount"></span></div>
+<div class="sort-stack" id="sortStack">
+<ol class="sort-rules" id="sortRules" aria-label="Sort levels"></ol>
+<p class="sort-empty" id="sortEmpty">No sort applied. Rows keep the order they were pasted in. Pick a column below to add the first level.</p>
+</div>
+<div class="sort-addsec" id="sortAddSec">
+<div class="sort-heading"><strong>Add a level</strong></div>
+<input type="text" class="tinput" id="sortSearch" aria-label="Search columns" placeholder="Search columns…" autocomplete="off">
+<div class="sort-add" id="sortAdd"></div>
+</div>
+</div>
+<div class="m-actions filter-footer sort-footer"><button class="btn primary" type="button" id="sortApply">Apply sort</button><button class="btn quiet" type="button" id="sortCancel">Cancel</button><button class="btn quiet" type="button" id="sortClearAll">Clear sort</button></div>
+</div>
+</div>
 <div class="modal" id="filterModal" role="dialog" aria-modal="true" aria-label="Filters">
 <div class="card filter-card">
 <div class="m-head"><span class="eyebrow">Filters</span><button class="icon-btn" id="filterClose" type="button" aria-label="Close filters"><span aria-hidden="true">×</span></button></div>
@@ -708,7 +727,7 @@ th .sar{transition:opacity .2s,transform .3s var(--ease)}
 <div class="sec-lab">Columns</div>
 <div class="rv-cols" id="rvCols"></div>
 <div class="sec-lab">Preview<span id="rvPrevN"></span></div>
-<div class="prevwrap" id="rvPrev"></div>
+<div class="tablefx prevfx" id="rvPrevFx"><div class="prevwrap" id="rvPrev"></div></div>
 <div class="rv-stats" id="rvStats"></div>
 <div class="rv-detail" id="rvDetail" hidden></div>
 </div>
@@ -1243,7 +1262,7 @@ const App={datasets:[],ds:null,rows:[],byKey:new Map(),view:[],ui:null,tally:{},
 function defaultUI(ds){
 const all=ds.columns.map(c=>c.id),status=claimStatusColumn(ds);
 const def=(presetDefaultEnabled()?presetColumns(ds,PSET[0]):null)||presetColumns(ds,PSET[1])||all;
-return{q:'',filters:{},changedOnly:false,hidePending:!!status,translateStatus:true,sortKey:status?.id||null,sortDir:1,fuzzy:true,exHeader:true,filterCols:null,
+return{q:'',filters:{},changedOnly:false,hidePending:!!status,translateStatus:true,sortKey:status?.id||null,sortDir:1,sorts:status?[{k:status.id,d:1}]:[],fuzzy:true,exHeader:true,filterCols:null,
 exOrder:def.concat(all.filter(k=>!def.includes(k))),exSel:def.slice(),scrollTop:0};
 }
 function normalizeUI(ds,u){
@@ -1259,6 +1278,9 @@ o.filters=Object.fromEntries(Object.entries(o.filters||{}).filter(([k,v])=>ids.h
 if(!Object.hasOwn(u,'hidePending')&&o.filters[d.sortKey]?.some(v=>statusKind(v)==='pending'))o.hidePending=false;
 if(!Object.hasOwn(u,'hidePending')&&!o.sortKey)o.sortKey=d.sortKey;
 if(o.sortKey&&!ids.has(o.sortKey))o.sortKey=d.sortKey;
+const seen=new Set(),src=Array.isArray(u.sorts)?u.sorts:(o.sortKey?[{k:o.sortKey,d:o.sortDir}]:[]);
+o.sorts=src.filter(s=>s&&ids.has(s.k)&&!seen.has(s.k)&&seen.add(s.k)).map(s=>({k:s.k,d:s.d===-1?-1:1}));
+o.sortKey=o.sorts[0]?.k||null;o.sortDir=o.sorts[0]?.d||1;
 o.filterCols=Array.isArray(o.filterCols)?o.filterCols.filter(k=>ids.has(k)):null;
 return o;
 }
@@ -1292,7 +1314,7 @@ day:1,days:1,week:7,weeks:7,month:30.4375,months:30.4375,year:365.25,years:365.2
 function sortVal(r,i,col,status){
 const v=r.cells[i]||'';
 if(status)return STATUS_EN[statusKind(v)]||v;
-if(col.type==='date')return dateTs(v,col.dayFirst);
+if(col.type==='date')return dateTs(v,col.dayFirst)||-Infinity;
 if(col.type==='duration'){
 const d=durVal(v);if(!d)return -Infinity;
 const k=DUR_D[d.unit.toLowerCase()];return k?d.n*k:1e6+d.n;
@@ -1309,31 +1331,34 @@ if(statusIndex>=0&&App.ui.hidePending)ids=ids.filter(i=>statusKind(App.rows[i].c
 const pairs=Object.entries(App.ui.filters).filter(([,v])=>v.length).map(([id,v])=>[colIdx(id),new Set(v)]);
 if(pairs.length)ids=ids.filter(i=>pairs.every(([ci,v])=>v.has(makeFilterKey(App.rows[i].cells[ci]))));
 if(App.ui.changedOnly)ids=ids.filter(i=>App.changed.has(App.rows[i].key));
-if(App.ui.sortKey){
-const ci=colIdx(App.ui.sortKey),col=App.ds.columns[ci];
-const numeric=ci!==statusIndex&&['int','number','date','duration'].includes(col.type);
-const dec=ids.map(i=>[sortVal(App.rows[i],ci,col,ci===statusIndex),i]);
+const keys=sortRules().map(s=>{const ci=colIdx(s.k),col=App.ds.columns[ci];return ci<0?null:{ci,col,st:ci===statusIndex,num:ci!==statusIndex&&RIGHT.has(col.type),d:s.d}}).filter(Boolean);
+if(keys.length){
+const K=keys.length;
+const dec=ids.map(i=>{const r=App.rows[i],o=new Array(K+1);o[K]=i;for(let j=0;j<K;j++){const x=keys[j],v=sortVal(r,x.ci,x.col,x.st);o[j]=x.num?v:String(v).trim()}return o});
 dec.sort((a,b)=>{
-if(numeric){
-const ba=a[0]===-Infinity,bb=b[0]===-Infinity;
-if(ba&&bb)return a[1]-b[1];
-if(ba)return 1;
-if(bb)return -1;
-const c=a[0]===b[0]?0:(a[0]<b[0]?-1:1);
-return c!==0?c*App.ui.sortDir:a[1]-b[1];
+for(let j=0;j<K;j++){
+const x=keys[j],va=a[j],vb=b[j];let c;
+if(x.num){const ea=va===-Infinity,eb=vb===-Infinity;if(ea||eb){if(ea&&eb)continue;return ea?1:-1}c=va<vb?-1:va>vb?1:0}
+else{const ea=va==='',eb=vb==='';if(ea||eb){if(ea&&eb)continue;return ea?1:-1}c=coll.compare(va,vb)}
+if(c)return c*x.d;
 }
-const c=coll.compare(String(a[0]),String(b[0]));
-return c!==0?c*App.ui.sortDir:a[1]-b[1];
+return a[K]-b[K];
 });
-ids=dec.map(x=>x[1]);
+ids=dec.map(o=>o[K]);
 }
 App.view=ids;
 App.queryMs=performance.now()-t0;
 }
-function toggleSort(id){
-if(App.ui.sortKey!==id){App.ui.sortKey=id;App.ui.sortDir=1}
-else if(App.ui.sortDir===1)App.ui.sortDir=-1;
-else App.ui.sortKey=null;
+function sortRules(){return App.ui?.sorts||[]}
+function setSorts(list){App.ui.sorts=list.map(s=>({k:s.k,d:s.d===-1?-1:1}));App.ui.sortKey=App.ui.sorts[0]?.k||null;App.ui.sortDir=App.ui.sorts[0]?.d||1}
+function sortSummary(){return sortRules().map(s=>{const c=App.ds.columns[colIdx(s.k)];return c?c.label+' '+(s.d===1?'↑':'↓'):''}).filter(Boolean).join(', ')}
+function toggleSort(id,add){
+let s=sortRules().map(x=>({...x}));
+const i=s.findIndex(x=>x.k===id);
+if(add){if(i<0)s.push({k:id,d:1});else if(s[i].d===1)s[i].d=-1;else s.splice(i,1)}
+else if(s.length===1&&i===0){if(s[0].d===1)s[0].d=-1;else s=[]}
+else s=[{k:id,d:1}];
+setSorts(s);
 tw.scrollTop=0;
 saveUI();renderAll();
 }
@@ -1382,15 +1407,41 @@ const over=tw.scrollWidth-tw.clientWidth>2;
 tfx.classList.toggle('fx-l',over&&tw.scrollLeft>2);
 tfx.classList.toggle('fx-r',over&&tw.scrollLeft<tw.scrollWidth-tw.clientWidth-2);
 }
+let fitCtx=null;
+function textW(s,font){fitCtx||=document.createElement('canvas').getContext('2d');fitCtx.font=font;return fitCtx.measureText(s).width}
+function fitWidth(ci){
+const col=App.ds.columns[ci],pill=isClaimStatus(col)||col.type==='enum';
+const head=textW(col.label.toUpperCase(),'600 11px "Instrument Sans"')+col.label.length+50;
+let w=0;
+if(pill){for(const t of tallyOf(col.id).slice(0,80))w=Math.max(w,textW(t.label,'600 12.5px "Instrument Sans","IBM Plex Sans Arabic"'));w+=68}
+else{
+const font=col.type==='code'||RIGHT.has(col.type)?'400 12.5px "Spline Sans Mono"':'400 14px "Instrument Sans","IBM Plex Sans Arabic"';
+const n=App.rows.length,step=Math.max(1,Math.floor(n/800)),ws=[];
+for(let r=0;r<n;r+=step){const v=App.rows[r].cells[ci];if(v)ws.push(textW(v,font))}
+ws.sort((a,b)=>a-b);
+w=(ws.length?ws[Math.floor((ws.length-1)*.95)]:0)+32+(col.type==='duration'?16:0);
+}
+return Math.round(clamp(Math.max(w,head)+4,80,col.type==='longtext'?440:380));
+}
+function headMin(col){return Math.round(Math.min(380,textW(col.label.toUpperCase(),'600 11px "Instrument Sans"')+col.label.length+66))}
+function growPillColumns(){
+if(App.ds.fitV===2||!App.rows.length)return;
+const first=App.ds.fitV!==1;
+App.ds.fitV=2;
+App.ds.columns.forEach((c,i)=>{const w=Math.max(headMin(c),first&&(c.type==='enum'||isClaimStatus(c))?fitWidth(i):0);if(w>c.width)c.width=w});
+saveDataset();
+}
 function renderHead(){
+growPillColumns();
 const total=App.vcols.reduce((s,x)=>s+x.c.width,0)+44;
 tbl.style.width=total+'px';
 cg.innerHTML=App.vcols.map(x=>'<col style="width:'+x.c.width+'px">').join('')+'<col style="width:44px">';
 const tr=thd.firstElementChild;
+const rules=sortRules(),multi=rules.length>1;
 tr.innerHTML=App.vcols.map(x=>{
-const a=App.ui.sortKey===x.c.id;
-const cls=[RIGHT.has(x.c.type)?'rt':'',a?('s '+(App.ui.sortDir===1?'asc':'desc')):''].join(' ').trim();
-return '<th data-k="'+x.c.id+'" class="'+cls+'" title="'+esc(x.c.label)+' · '+TYPE_LABEL[x.c.type]+'" aria-sort="'+(a?(App.ui.sortDir===1?'ascending':'descending'):'none')+'"><span class="thl">'+esc(x.c.label)+'</span><span class="sar"></span><span class="rsz" data-rz="'+x.c.id+'"></span></th>';
+const si=rules.findIndex(s=>s.k===x.c.id),a=si>=0,dir=a?rules[si].d:1;
+const cls=[RIGHT.has(x.c.type)?'rt':'',a?('s '+(dir===1?'asc':'desc')):''].join(' ').trim();
+return '<th data-k="'+x.c.id+'" class="'+cls+'" title="'+esc(x.c.label)+' · '+TYPE_LABEL[x.c.type]+'\nClick to sort · Shift-click to add a sort level" aria-sort="'+(si===0?(dir===1?'ascending':'descending'):'none')+'"><span class="thw"><span class="thl">'+esc(x.c.label)+'</span><span class="sar"></span>'+(multi&&a?'<span class="sno">'+(si+1)+'</span>':'')+'</span><span class="rsz" data-rz="'+x.c.id+'" title="Drag to resize · Double-click to fit"></span></th>';
 }).join('')+'<th class="thx"></th>';
 }
 let rafP=null;
@@ -1544,23 +1595,11 @@ function quickFilterIds(){return App.ui.filterCols??App.ds.columns.filter(c=>c.t
 function renderFilters(){
 closeAllDD();
 filterBar.innerHTML='';
-const sortWrap=document.createElement('div');
-sortWrap.className='dd';
-sortWrap.innerHTML='<button class="dd-btn" type="button"><span class="dd-lab">Sort</span><span class="dd-val">Unsorted</span><span class="dd-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button><div class="dd-pop"></div>';
-filterBar.appendChild(sortWrap);
-const sdd=makeDD(sortWrap,v=>{
-tw.scrollTop=0;
-if(v==='__none'){App.ui.sortKey=null;App.ui.sortDir=1}
-else{const i=v.lastIndexOf('::');App.ui.sortKey=v.slice(0,i);App.ui.sortDir=v.slice(i+2)==='asc'?1:-1}
-saveUI();renderAll();
-});
-const sitems=[{v:'__none',label:'Unsorted',sel:!App.ui.sortKey}];
-for(const c of App.ds.columns){
-sitems.push({v:c.id+'::asc',label:c.label+' ↑',sel:App.ui.sortKey===c.id&&App.ui.sortDir===1});
-sitems.push({v:c.id+'::desc',label:c.label+' ↓',sel:App.ui.sortKey===c.id&&App.ui.sortDir===-1});
-}
-sdd.setItems(sitems);
-sdd.setVal(App.ui.sortKey?(App.ds.columns[colIdx(App.ui.sortKey)].label+(App.ui.sortDir===1?' ↑':' ↓')):'Unsorted');
+const rules=sortRules(),sb=document.createElement('button'),lead=rules[0]&&App.ds.columns[colIdx(rules[0].k)];
+sb.type='button';sb.id='openSort';sb.className='dd-btn'+(rules.length?' on':'');sb.setAttribute('aria-haspopup','dialog');
+sb.title=rules.length?'Sorted by '+sortSummary():'Unsorted';
+sb.innerHTML='<span>Sort</span>'+(lead?'<span class="sort-sum">'+esc(lead.label)+' '+(rules[0].d===1?'↑':'↓')+'</span>':'')+'<span class="view-state">'+rules.length+'</span>';
+sb.addEventListener('click',()=>openSort());filterBar.prepend(sb);
 const open=document.createElement('button');
 open.type='button';open.id='openFilters';open.className='dd-btn';open.setAttribute('aria-haspopup','dialog');
 open.innerHTML='<span>Filters</span><span class="view-state">'+filterTotal()+'</span>';
@@ -1595,10 +1634,7 @@ filterBar.appendChild(m);
 const tableFoot=$('tableFoot');
 function renderFoot(){
 let h='<span><strong>'+nf(App.view.length)+'</strong> of '+nf(App.rows.length)+' rows</span>';
-if(App.ui.sortKey){
-const c=App.ds.columns[colIdx(App.ui.sortKey)];
-h+='<span class="sep">·</span><span>sorted by '+esc(c.label)+' '+(App.ui.sortDir===1?'↑':'↓')+'</span><button class="linkbtn" data-act="unsort">reset</button>';
-}
+if(sortRules().length)h+='<span class="sep">·</span><span>sorted by '+esc(sortSummary())+'</span><button class="linkbtn" data-act="unsort">reset</button>';
 h+='<span class="sep">·</span><span class="mono">'+(App.queryMs<0.005?'&lt;0.01':App.queryMs.toFixed(2))+' ms</span>';
 if(IDX.delCapped&&App.ui.fuzzy)h+='<span class="sep">·</span><span>fuzzy limited on a set this large</span>';
 const q=(App.ds.quarantine||[]).length;
@@ -1707,18 +1743,24 @@ g.setPointerCapture(e.pointerId);
 });
 thd.addEventListener('pointermove',e=>{
 if(!rz)return;
-const w=clamp(Math.round(rz.w+(e.clientX-rz.x)),70,900);
+const w=clamp(Math.round(rz.w+(e.clientX-rz.x)),Math.min(headMin(App.ds.columns[rz.i]),140),900);
 App.ds.columns[rz.i].width=w;
 const col=cg.children[rz.pos];
 if(col)col.style.width=w+'px';
 tbl.style.width=(App.vcols.reduce((s,x)=>s+x.c.width,0)+44)+'px';
 });
 thd.addEventListener('pointerup',()=>{if(rz){rz=null;saveDataset()}});
+thd.addEventListener('dblclick',e=>{
+const g=e.target.closest('.rsz');if(!g)return;
+e.preventDefault();e.stopPropagation();
+const i=colIdx(g.dataset.rz);if(i<0)return;
+App.ds.columns[i].width=fitWidth(i);saveDataset();renderHead();syncEdge();
+});
 thd.addEventListener('pointercancel',()=>{rz=null});
 thd.addEventListener('click',e=>{
 if(e.target.closest('.rsz'))return;
 const th=e.target.closest('th[data-k]');if(!th)return;
-toggleSort(th.dataset.k);
+toggleSort(th.dataset.k,e.shiftKey||e.metaKey||e.ctrlKey);
 });
 tb.addEventListener('click',e=>{
 const rc=e.target.closest('.rowcopy');
@@ -2353,19 +2395,28 @@ snapOverrides(RV.a);recomputeRV();
 function renderRVPrev(a,d){
 const cols=a.cols,all=d&&d.prepped?d.prepped:prepRows(a.body,cols,a.sink),rows=all.slice(0,PREVIEW_N);
 rvEl.prevN.textContent=all.length>rows.length?'first '+rows.length+' of '+nf(all.length)+' rows':all.length>1?'all '+all.length+' rows':all.length?'1 row':'';
-let h='<table><thead><tr>'+cols.map(c=>'<th>'+esc(c.label)+'</th>').join('')+'</tr></thead><tbody>';
+let h='<table><thead><tr>'+cols.map(c=>'<th'+(RIGHT.has(c.type)?' class="rt"':'')+' title="'+esc(c.label)+'"><span class="pv">'+esc(c.label)+'</span></th>').join('')+'</tr></thead><tbody>';
 for(const r of rows){
 h+='<tr>'+cols.map((c,i)=>{
 const raw=r.cells[i]||'',status=isClaimStatus(c,{columns:cols}),v=viewCell(c,raw,{columns:cols},RV.targetId&&RV.targetId===App.ds?.id?App.ui.translateStatus:true);
 if(c.type==='enum'||status)return '<td dir="auto">'+(v?'<span class="pill '+pillClass((status&&STATUS_EN[statusKind(raw)])||raw)+'"><span dir="auto">'+esc(v)+'</span></span>':'<span class="dash">—</span>')+'</td>';
-if(RIGHT.has(c.type))return '<td class="cn">'+esc(v)+'</td>';
-if(c.type==='code')return '<td class="mono">'+esc(v)+'</td>';
-return '<td dir="auto">'+esc(v)+'</td>';
+if(!v)return '<td><span class="dash">—</span></td>';
+if(RIGHT.has(c.type))return '<td class="cn"><span class="pv">'+esc(v)+'</span></td>';
+if(c.type==='code')return '<td class="mono"><span class="pv">'+esc(v)+'</span></td>';
+return '<td dir="auto"><span class="pv" title="'+esc(v)+'">'+esc(v)+'</span></td>';
 }).join('')+'</tr>';
 }
 if(!rows.length)h+='<tr><td class="rv-empty" colspan="'+cols.length+'">No data rows in this paste</td></tr>';
 rvEl.prev.innerHTML=h+'</tbody></table>';
+rvEl.prev.scrollLeft=0;syncPrevEdge();
 }
+function syncPrevEdge(){
+const w=rvEl.prev,fx=$('rvPrevFx'),max=w.scrollWidth-w.clientWidth;
+fx.classList.toggle('fx-l',max>2&&w.scrollLeft>2);
+fx.classList.toggle('fx-r',max>2&&w.scrollLeft<max-2);
+}
+rvEl.prev.addEventListener('scroll',syncPrevEdge,{passive:true});
+window.addEventListener('resize',syncPrevEdge);
 function renderRVStats(d){
 const items=[['new','New',d.new.length],['un','Unchanged',d.unchanged],['chg','Changed',d.changed.length],['quar','Quarantined',d.quarantine.length]];
 rvEl.stats.innerHTML=items.map(([k,l,n])=>'<button class="stat k-'+k+(n?'':' zero')+(RV.detail===k?' on':'')+'" data-s="'+k+'"><span class="n">'+nf(n)+'</span><span class="l">'+l+'</span></button>').join('');
@@ -2728,7 +2779,7 @@ check('Claim status recognizes wording variants but leaves ambiguous values unch
 check('The translation is scoped to the claim status column',viewCell(sampleSchema.columns[10],'Approved',sampleSchema,true)===STATUS_AR.approved&&viewCell(sampleSchema.columns[3],'Approved',sampleSchema,true)==='Approved'&&viewCell(sampleSchema.columns[10],'Approved',sampleSchema,false)==='Approved');
 check('Under Review translates to the exact Pending label and preserves the raw wording when off',viewCell(sampleSchema.columns[10],'Under Review',sampleSchema,true)==='قيد الانتظار'&&viewCell(sampleSchema.columns[10],'Under Review',sampleSchema,false)==='Under Review');
 const migrated=normalizeUI(sampleSchema,{filters:{c10:'pending'},sortKey:'c2',exOrder:['c3','c10'],exSel:['c3','c10']});
-check('Existing status filters, sorting and Copy selections survive the settings upgrade',migrated.filters.c10[0]==='pending'&&!migrated.hidePending&&migrated.sortKey==='c2'&&migrated.exSel.join(',')==='c3,c10');
+check('Existing status filters, sorting and Copy selections survive the settings upgrade',migrated.filters.c10[0]==='pending'&&!migrated.hidePending&&migrated.sortKey==='c2'&&migrated.sorts.length===1&&migrated.sorts[0].k==='c2'&&migrated.exSel.join(',')==='c3,c10');
 const withChrome=[fx.header.join('\t'),'Search claims…',...fx.rows.map(r=>r.join('\t'))].join('\n');
 const noChrome=[fx.header.join('\t'),...fx.rows.map(r=>r.join('\t'))].join('\n');
 const comma=[fx.header.join(','),...fx.rows.map(r=>r.join(','))].join('\n');

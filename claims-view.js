@@ -35,7 +35,7 @@ function restoreView(part){
 if(!App.ds)return;
 const d=defaultUI(App.ds);
 if((part==='translation'||part==='all')&&App.ui.translateStatus!==d.translateStatus){App.ui.translateStatus=d.translateStatus;App.tally={};idxRebuild()}
-if(part==='sort'||part==='all'){App.ui.sortKey=d.sortKey;App.ui.sortDir=d.sortDir}
+if(part==='sort'||part==='all')setSorts(d.sorts);
 if(part==='filters'||part==='all'){App.ui.filters={};App.ui.changedOnly=false;App.ui.hidePending=d.hidePending}
 if(part==='all'){clearTimeout(sT);App.ui.q='';qInput.value='';qClear.classList.remove('show')}
 refreshClaimView();
@@ -131,7 +131,157 @@ if(fresh&&!fvCalm.matches)list.animate([{opacity:.25,transform:'translateY(6px)'
 $('filterMore').hidden=values.length<=draftFilters.limit;
 syncFilterHeading();
 }
+const SV=p=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
+const SIC={grip:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>',asc:SV('<path d="M12 19V5M6 11l6-6 6 6"/>'),desc:SV('<path d="M12 5v14M6 13l6 6 6-6"/>'),up:SV('<path d="M6 15l6-6 6 6"/>'),down:SV('<path d="M6 9l6 6 6-6"/>'),x:SV('<path d="M7 7l10 10M17 7L7 17"/>')};
+const SORT_EASE='cubic-bezier(.22,1,.36,1)';
+let draftSort=null,sortDrag=null;
+function sortDirLabels(col){
+if(isClaimStatus(col)||!RIGHT.has(col.type))return['A → Z','Z → A'];
+if(col.type==='date')return['Oldest first','Newest first'];
+if(col.type==='duration')return['Shortest','Longest'];
+return['1 → 9','9 → 1'];
+}
+function openSort(){
+if(!App.ds?.columns.length)return;
+draftSort={list:sortRules().map(s=>({...s})),rows:new Map()};
+$('sortSearch').value='';
+$('sortRules').innerHTML='';
+renderSort(false);renderSortAdd();$('sortBody').scrollTop=0;
+openModal('sortModal');
+}
+function srRow(k){
+let li=draftSort.rows.get(k);
+if(li)return li;
+const col=App.ds.columns[colIdx(k)],[a,z]=sortDirLabels(col);
+li=document.createElement('li');
+li.className='sort-rule';li.dataset.k=k;
+li.innerHTML='<button type="button" class="sort-grip" aria-label="Reorder '+esc(col.label)+' (drag or use arrow keys)">'+SIC.grip+'</button><span class="sort-no"></span><span class="sort-name"><small></small><span dir="auto" title="'+esc(col.label)+'">'+esc(col.label)+'</span></span><span class="sort-seg" role="group" aria-label="Direction for '+esc(col.label)+'"><i aria-hidden="true"></i><button type="button" data-dir="1">'+SIC.asc+'<span>'+a+'</span></button><button type="button" data-dir="-1">'+SIC.desc+'<span>'+z+'</span></button></span><span class="sort-mv"><button type="button" data-move="-1" aria-label="Move up">'+SIC.up+'</button><button type="button" data-move="1" aria-label="Move down">'+SIC.down+'</button></span><button type="button" class="sort-del" aria-label="Remove '+esc(col.label)+'">'+SIC.x+'</button>';
+draftSort.rows.set(k,li);
+return li;
+}
+function sortTops(list){const m=new Map();for(const el of list.children)m.set(el,el.offsetTop);return m}
+function sortFlip(list,before,skip){
+if(fvCalm.matches||document.documentElement.dataset.motion==='reduce')return;
+for(const el of list.children){
+if(el===skip)continue;
+if(!before.has(el)){el.animate([{opacity:0,transform:'translateY(-8px) scale(.97)'},{opacity:1,transform:'none'}],{duration:320,easing:SORT_EASE});continue}
+const dy=before.get(el)-el.offsetTop;
+if(dy)el.animate([{transform:'translateY('+dy+'px)'},{transform:'none'}],{duration:300,easing:SORT_EASE});
+}
+}
+function renderSort(animate){
+const list=$('sortRules'),before=animate?sortTops(list):null,n=draftSort.list.length;
+const els=draftSort.list.map((s,i)=>{
+const li=srRow(s.k),seg=li.querySelector('.sort-seg');
+li.querySelector('.sort-no').textContent=i+1;
+li.querySelector('small').textContent=i?'Then by':'Sort by';
+seg.dataset.d=s.d;
+seg.children[1].setAttribute('aria-pressed',String(s.d===1));
+seg.children[2].setAttribute('aria-pressed',String(s.d===-1));
+li.querySelector('[data-move="-1"]').disabled=i===0;
+li.querySelector('[data-move="1"]').disabled=i===n-1;
+return li;
+});
+fvPatch(list,els);
+if(before)sortFlip(list,before);
+$('sortEmpty').hidden=n>0;
+$('sortCount').textContent=n?n+(n===1?' level':' levels'):'';
+$('sortClearAll').disabled=!n;
+}
+function renderSortAdd(){
+const q=makeFilterKey($('sortSearch').value),used=new Set(draftSort.list.map(s=>s.k));
+const cols=App.ds.columns.filter(c=>!used.has(c.id)&&makeFilterKey(c.label).includes(q));
+$('sortAdd').innerHTML=cols.length?cols.map(c=>'<button type="button" class="filter-col sort-chip" data-column="'+esc(c.id)+'"><span dir="auto">'+esc(c.label)+'</span><small>'+(c.visible?TYPE_LABEL[c.type]:'Hidden')+'</small></button>').join(''):'<p class="d-hint filter-empty">'+(used.size===App.ds.columns.length?'Every column is already in the sort.':'No matching columns.')+'</p>';
+}
+function sortSyncFromDOM(){
+const by=new Map(draftSort.list.map(s=>[s.k,s]));
+draftSort.list=[...$('sortRules').children].map(el=>by.get(el.dataset.k)).filter(Boolean);
+renderSort(false);
+}
+function sortStep(li,dir){
+const list=li.parentNode,before=sortTops(list);
+if(dir<0&&li.previousElementSibling)list.insertBefore(li.previousElementSibling,li.nextElementSibling);
+else if(dir>0&&li.nextElementSibling)list.insertBefore(li.nextElementSibling,li);
+else return false;
+sortFlip(list,before,sortDrag?.li);
+return true;
+}
+function sortRemove(li){
+const k=li.dataset.k,i=draftSort.list.findIndex(s=>s.k===k);
+if(i<0||li.classList.contains('leaving'))return;
+const next=li.nextElementSibling||li.previousElementSibling;
+const done=()=>{draftSort.list=draftSort.list.filter(s=>s.k!==k);draftSort.rows.delete(k);li.classList.remove('leaving');renderSort(true);renderSortAdd();(next?.querySelector('.sort-del')||$('sortSearch')).focus({preventScroll:true})};
+if(fvCalm.matches||document.documentElement.dataset.motion==='reduce'){done();return}
+li.classList.add('leaving');
+li.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateX(18px) scale(.97)'}],{duration:180,easing:'cubic-bezier(.4,0,1,1)'}).finished.then(done,done);
+}
+function bindSort(){
+const list=$('sortRules');
+list.addEventListener('click',e=>{
+const li=e.target.closest('.sort-rule');if(!li)return;
+const s=draftSort.list.find(x=>x.k===li.dataset.k);if(!s)return;
+const dir=e.target.closest('[data-dir]'),mv=e.target.closest('[data-move]');
+if(dir){s.d=+dir.dataset.dir;renderSort(false);return}
+if(mv){
+if(sortStep(li,+mv.dataset.move))sortSyncFromDOM();
+const b=mv.disabled?li.querySelector('[data-move]:not(:disabled)'):mv;b?.focus({preventScroll:true});
+return;
+}
+if(e.target.closest('.sort-del'))sortRemove(li);
+});
+list.addEventListener('keydown',e=>{
+const g=e.target.closest('.sort-grip');if(!g||(e.key!=='ArrowUp'&&e.key!=='ArrowDown'))return;
+e.preventDefault();
+if(sortStep(g.parentNode,e.key==='ArrowUp'?-1:1))sortSyncFromDOM();
+g.focus({preventScroll:true});
+});
+list.addEventListener('pointerdown',e=>{
+const g=e.target.closest('.sort-grip');if(!g||e.button>0||draftSort.list.length<2)return;
+e.preventDefault();
+const li=g.parentNode,kids=[...list.children],pitch=kids.length>1?kids[1].offsetTop-kids[0].offsetTop:li.offsetHeight;
+g.setPointerCapture(e.pointerId);
+sortDrag={li,g,id:e.pointerId,y0:e.clientY,top0:li.offsetTop,base:kids[0].offsetTop,pitch,n:kids.length};
+li.classList.add('dragging');list.classList.add('sorting');
+});
+list.addEventListener('pointermove',e=>{
+const d=sortDrag;if(!d||e.pointerId!==d.id)return;
+const max=d.base+(d.n-1)*d.pitch,want=clamp(d.top0+e.clientY-d.y0,d.base-10,max+10);
+const target=clamp(Math.round((want-d.base)/d.pitch),0,d.n-1);
+let cur=[...list.children].indexOf(d.li),moved=false;
+while(cur!==target&&sortStep(d.li,target<cur?-1:1)){cur+=target<cur?-1:1;moved=true}
+if(moved)sortSyncFromDOM();
+d.li.style.transform='translateY('+(want-d.li.offsetTop)+'px)';
+});
+const end=e=>{
+const d=sortDrag;if(!d||e.pointerId!==d.id)return;
+sortDrag=null;
+const from=d.li.style.transform;
+d.li.style.transform='';
+d.li.classList.remove('dragging');list.classList.remove('sorting');
+if(from&&!fvCalm.matches)d.li.animate([{transform:from},{transform:'none'}],{duration:260,easing:SORT_EASE});
+sortSyncFromDOM();
+};
+list.addEventListener('pointerup',end);
+list.addEventListener('pointercancel',end);
+$('sortAdd').addEventListener('click',e=>{
+const b=e.target.closest('[data-column]');if(!b)return;
+draftSort.list.push({k:b.dataset.column,d:1});
+renderSort(true);renderSortAdd();
+const li=draftSort.rows.get(b.dataset.column);
+li?.scrollIntoView({block:'nearest',behavior:fvCalm.matches?'auto':'smooth'});
+const nb=$('sortAdd').querySelector('[data-column]');(nb||li?.querySelector('[data-dir="1"]'))?.focus({preventScroll:true});
+});
+$('sortSearch').addEventListener('input',renderSortAdd);
+$('sortClearAll').addEventListener('click',()=>{draftSort.list=[];renderSort(true);renderSortAdd();$('sortSearch').focus({preventScroll:true})});
+$('sortApply').addEventListener('click',()=>{
+setSorts(draftSort.list);
+closeModal('sortModal');refreshClaimView();$('openSort')?.focus({preventScroll:true});
+});
+$('sortClose').addEventListener('click',()=>closeModal('sortModal'));
+$('sortCancel').addEventListener('click',()=>closeModal('sortModal'));
+}
 function bindClaimView(){
+bindSort();
 $('translateToggle').addEventListener('click',toggleTranslation);
 $('swTranslate').addEventListener('change',toggleTranslation);
 $('swNewPreset').addEventListener('change',e=>{try{localStorage.setItem('icleaner-id-status-default',e.target.checked?'on':'off')}catch{e.target.checked=presetDefaultEnabled();toast('Could not save the default in this browser','x')}});
