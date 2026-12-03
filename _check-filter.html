@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<style>html,body{margin:0;height:100%}iframe{display:block;width:100%;height:calc(100% - 22px);border:0}#bar{height:22px;font:12px/22px monospace;padding:0 8px;background:#111;color:#fff;white-space:nowrap;overflow:hidden}</style></head>
+<body><iframe id="f" src="index.html"></iframe><div id="bar">running</div>
+<script>
+const f=document.getElementById('f'),bar=document.getElementById('bar'),wait=ms=>new Promise(r=>setTimeout(r,ms));
+f.addEventListener('load',async()=>{
+try{
+const d=f.contentDocument;
+await wait(700);
+d.getElementById('aSample').click();
+await wait(800);
+d.getElementById('rvGo').click();
+await wait(1800);
+d.getElementById('openFilters').click();
+await wait(600);
+const col=d.querySelector('#filterColumns .filter-col');
+const boxes=()=>[...d.querySelectorAll('#filterList input')];
+const row=boxes()[0].closest('label');
+boxes()[0].click();
+boxes()[1].click();
+await wait(200);
+const search=d.getElementById('filterSearch');
+search.value='e';
+search.dispatchEvent(new Event('input',{bubbles:true}));
+await wait(200);
+search.value='';
+search.dispatchEvent(new Event('input',{bubbles:true}));
+await wait(500);
+bar.textContent='column chip kept: '+col.isConnected+' | value row kept: '+row.isConnected+' | ticked: '+boxes().filter(b=>b.checked).length+' | badge: '+d.querySelector('#filterColumns [aria-pressed="true"] em').textContent;
+}catch(e){bar.textContent='ERROR '+e.message}
+bar.id='done';
+});
+</script></body></html>

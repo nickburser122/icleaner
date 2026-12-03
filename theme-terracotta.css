@@ -200,22 +200,30 @@ tbody tr.chg td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
 #filterModal .filter-layout{order:2;display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
 #filterModal .filter-layout>*,#filterModal .filter-fields>*{flex:none}
 #filterModal .filter-layout>.filter-fields{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
-#filterModal .filter-fields>.filter-options{flex:0 1 auto;min-height:96px;overflow:auto}
+#filterModal .filter-fields>.filter-options{flex:1 1 0;min-height:96px;overflow:auto}
 #filterModal .filter-toggles{order:3}
 #filterModal .filter-footer{order:4}
 #filterModal .m-head .eyebrow{font-size:20px;letter-spacing:-.02em;text-transform:none;color:var(--ink);font-weight:650}
 #filterModal .m-head .eyebrow::before{width:8px;height:22px;border-radius:4px}
 .filter-layout{grid-template-columns:minmax(0,1fr)!important;gap:12px}
 .filter-columns{flex-direction:row!important;flex-wrap:wrap;max-height:none;border:0;padding:0;gap:6px;overflow:visible}
-.filter-col{border-radius:999px;border:1px solid var(--line);background:var(--sheet);padding:7px 13px;font-size:13px;gap:7px}
+.filter-col{border-radius:999px;border:1px solid var(--line);background:var(--sheet);padding:7px 13px;font-size:13px;gap:7px;transition:background-color .2s var(--ease),border-color .2s var(--ease),color .2s var(--ease),box-shadow .28s var(--ease),transform .2s var(--ease)}
+.filter-col:active{transform:scale(.97)}
 .filter-col span{white-space:nowrap}
 .filter-col:hover{background:var(--accent-softer);border-color:var(--border-key)}
 .filter-col[aria-pressed=true]{background:var(--accent-soft);border-color:var(--border-focus);color:var(--accent-deep);box-shadow:0 0 0 3px var(--accent-ring)}
-.filter-col em{font-style:normal;font:600 11px/1 var(--f-mono);background:var(--accent);color:var(--on-accent);border-radius:999px;padding:3px 7px}
+.filter-col em{font:600 11px/1 var(--f-mono);font-style:normal;background:var(--accent);color:var(--on-accent);border-radius:999px;padding:3px 0;max-width:0;margin-inline-start:-7px;opacity:0;overflow:hidden;transform:scale(.6);transition:max-width .26s var(--ease),padding .26s var(--ease),margin .26s var(--ease),opacity .2s var(--ease),transform .26s var(--ease)}
+.filter-col em.on{max-width:44px;padding:3px 7px;margin-inline-start:0;opacity:1;transform:none}
+.filter-heading button{transition:opacity .2s var(--ease),color .2s,text-decoration-color .2s}
+.tinput{transition:border-color .2s var(--ease),box-shadow .25s var(--ease),background-color .25s}
 .filter-heading strong{font-size:15px}
-.filter-options{border-radius:var(--r-md);background:var(--sheet2);border-color:var(--line-soft);padding:6px;max-height:none}
-.filter-value{border-radius:12px;padding:6px 10px;min-height:42px;background:transparent}
-.filter-value:hover{background:var(--sheet)!important}
+.filter-options{border-radius:var(--r-md);background:var(--sheet2);border-color:var(--line-soft);padding:6px;max-height:none;scrollbar-gutter:stable;overscroll-behavior:contain;transition:background-color .25s,border-color .25s}
+.filter-options::-webkit-scrollbar{width:8px}
+.filter-options::-webkit-scrollbar-thumb{background:var(--scroll-thumb);border-radius:6px}
+.filter-list{display:grid;gap:2px}
+.filter-empty{margin:0;padding:18px 10px;text-align:center}
+.filter-value{border-radius:12px;padding:6px 10px;min-height:44px;gap:11px;background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px transparent;transition:background-color .18s var(--ease),box-shadow .22s var(--ease)}
+.filter-value:hover{background:color-mix(in srgb,var(--sheet) 65%,transparent)}
 .filter-value:has(input:checked){background:var(--sheet);box-shadow:inset 0 0 0 1px var(--border-key)}
 .filter-value em{font-style:normal;margin-left:auto;font:500 11.5px var(--f-mono);color:var(--ink-faint)}
 .filter-value small{display:block;font-size:11px;color:var(--ink-faint)}
@@ -279,7 +287,7 @@ body:has(#filterModal.on) .scrim{background:rgba(var(--scrim-rgb),.12);backdrop-
 .dock{grid-template-areas:"lab" "pills" "act";grid-template-columns:minmax(0,1fr)}
 .dock .pills{padding-top:12px}
 .dock .btn.primary{width:100%}
-#filterModal .card{max-height:94dvh}
+#filterModal .card{height:min(90dvh,660px);max-height:94dvh}
 .filter-columns{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:3px 16px}
 .filter-columns::-webkit-scrollbar{display:none}
 }

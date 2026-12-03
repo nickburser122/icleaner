@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<style>html,body{margin:0;height:100%}iframe{display:block;width:100%;height:calc(100% - 22px);border:0}#bar{height:22px;font:12px/22px monospace;padding:0 8px;background:#111;color:#fff;white-space:nowrap;overflow:hidden}</style></head>
+<body><iframe id="f" src="index.html?selftest=1"></iframe><div id="bar">running</div>
+<script>
+const f=document.getElementById('f'),bar=document.getElementById('bar');
+f.addEventListener('load',()=>setTimeout(()=>{
+const t=f.contentDocument.body.innerText;
+const head=t.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,3).join(' / ');
+const fails=t.split('\n').filter(l=>/fail|✗|✕/i.test(l)).slice(0,4).join(' / ');
+bar.textContent=head+' || FAIL LINES: '+(fails||'none');
+bar.id='done';
+},6000));
+</script></body></html>

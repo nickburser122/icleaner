@@ -16,7 +16,7 @@ Turns a pasted claims report into a table. It detects the delimiter, finds the t
 2. Review the import: delimiter, header, column types, key, new/changed rows. Selected Key checkboxes use the terracotta theme in light and dark mode.
 3. Copy from the Copy bar at the top of the library. It sticks on desktop. Tap a column chip to include it, drag to reorder; the numbers show the copy order. The Columns menu holds presets and the header-row toggle. The download icon gives `.tsv` or `.csv`.
 
-Dropdowns are custom and placed against the viewport, opening upward when there is no room below. They show as bottom sheets on phones. Use the header’s Theme dropdown to choose System, Light, or Dark directly. The current mode is marked, and System follows your device’s appearance setting.
+Dropdowns are custom and placed against the viewport, opening upward when there is no room below. They show as bottom sheets on phones. The header’s Theme dropdown is icon-only: a monitor for System, a sun for Light and a moon for Dark. The button shows the icon of the current mode, a sliding marker shows the selection, and System follows your device’s appearance setting. It opens as a small anchored menu on phones too.
 
 ## View controls
 

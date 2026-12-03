@@ -40,8 +40,23 @@ mark{background:var(--honey);color:var(--ink);border-radius:3px;padding:0 1px;bo
 .logo{font:650 19px/1 var(--f-sans);letter-spacing:-.03em}
 .bsub{display:none;font:600 10px/1 var(--f-sans);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint);padding-left:12px;border-left:1px solid var(--line)}
 .top-actions{margin-left:auto;display:flex;gap:8px;align-items:center}
-#btnTheme{height:44px;gap:6px;padding-inline:10px;color:var(--ink-soft)}
-#themeMenu .dd-opt:focus-visible{outline:2px solid var(--border-focus);outline-offset:-2px;background:var(--accent-softer)}
+#btnTheme{height:44px;gap:3px;padding:0 8px 0 12px;color:var(--ink-soft);transition:border-color .2s var(--ease),color .2s var(--ease),background-color .2s var(--ease),box-shadow .25s var(--ease)}
+#btnTheme:hover,#ddTheme.open #btnTheme{background:var(--accent-softer);color:var(--accent-deep)}
+#btnTheme .dd-chev svg{width:13px;height:13px}
+#themeIco{display:inline-flex}
+#themeIco .ic,#themeMenu .ic{width:18px;height:18px;vertical-align:0}
+#themeIco .ic{animation:icoSwap .34s var(--ease)}
+@keyframes icoSwap{from{opacity:0;transform:rotate(-40deg) scale(.7)}}
+#themeMenu{display:flex;gap:2px;right:auto;bottom:auto;width:max-content;min-width:0;max-width:none;max-height:none;overflow:visible;padding:4px;border:1px solid var(--line);border-radius:999px;box-shadow:var(--sheen),0 4px 10px -6px rgba(var(--shadow-rgb),.18),0 22px 40px -22px rgba(var(--shadow-rgb),.36);transform:translateY(-6px) scale(.96);transform-origin:top right;transition:opacity .16s var(--ease),transform .24s var(--ease);z-index:2000}
+#themeMenu.open{opacity:1;transform:none}
+#themeMenu::before{display:none}
+#themeMenu::after{content:"";position:absolute;top:4px;left:4px;width:40px;height:40px;border-radius:50%;background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--border-key);transform:translateX(calc(var(--i,0)*42px));transition:transform .32s var(--ease),background-color .25s}
+#themeMenu .dd-opt{position:relative;z-index:1;width:40px;height:40px;padding:0;justify-content:center;border-radius:50%;background:none;color:var(--ink-faint);transition:color .2s var(--ease),transform .2s var(--ease)}
+#themeMenu .dd-opt:hover{background:none;color:var(--ink)}
+#themeMenu .dd-opt.sel{background:none;color:var(--accent-deep)}
+#themeMenu .dd-opt:active{transform:scale(.9)}
+@media (min-width:760px){#btnTheme{height:38px}}
+#themeMenu .dd-opt:focus-visible{outline:2px solid var(--border-focus);outline-offset:-2px}
 #ddDataset{order:3;flex-basis:100%}
 #ddDataset .dd-btn{width:100%;max-width:none}
 .lbl{display:none}
@@ -271,8 +286,8 @@ body.drawer-open .drawer{transform:none}
 .switch input:checked+.track::after{transform:translateX(15px)}
 .swlab{font:500 13.5px var(--f-sans);color:var(--ink-soft)}
 
-.modal{position:fixed;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:0;z-index:130;visibility:hidden;pointer-events:none}
-.modal.on{visibility:visible;pointer-events:auto}
+.modal{position:fixed;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:0;z-index:130;visibility:hidden;pointer-events:none;transition:visibility 0s linear .4s}
+.modal.on{visibility:visible;pointer-events:auto;transition-delay:0s}
 .modal .card{position:relative;width:100%;max-height:92vh;overflow:auto;background:var(--sheet);border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + var(--safe-b));box-shadow:0 -24px 60px -24px rgba(var(--shadow-rgb),.4);transform:translateY(100%);transition:transform .3s cubic-bezier(.16,.84,.28,1),background-color .25s}
 .modal.on .card{transform:translateY(0)}
 .modal .card::before{content:"";display:block;width:38px;height:4px;border-radius:3px;background:var(--line);margin:0 auto 14px}
@@ -498,7 +513,7 @@ th .sar{transition:opacity .2s,transform .3s var(--ease)}
 <button class="btn quiet sm" id="btnUndo" hidden><span id="unIco"></span><span class="lbl">Undo import</span></button>
 <button class="btn quiet sm" id="btnPasteMore" hidden><span id="pmIco"></span><span class="lbl">Paste more</span></button>
 <div class="dd" id="ddTheme">
-<button class="dd-btn" id="btnTheme" type="button" aria-label="Theme: System" aria-controls="themeMenu"><span id="themeIco" aria-hidden="true"></span><span class="dd-lab lbl">Theme</span><span class="dd-val lbl">System</span><span class="dd-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button>
+<button class="dd-btn" id="btnTheme" type="button" aria-label="Theme: System" aria-controls="themeMenu"><span id="themeIco" aria-hidden="true"></span><span class="dd-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button>
 <div class="dd-pop" id="themeMenu" role="menu" aria-label="Theme" inert></div>
 </div>
 <button class="icon-btn" id="btnSettings" aria-label="Settings"><span id="setIco"></span></button>
@@ -626,7 +641,7 @@ th .sar{transition:opacity .2s,transform .3s var(--ease)}
 <div class="filter-fields">
 <div class="filter-heading"><strong id="filterColumnLabel"></strong><button class="linkbtn" type="button" id="filterClearColumn">Clear column</button></div>
 <input type="text" class="tinput" id="filterSearch" aria-label="Search filter values" placeholder="Search values…" autocomplete="off">
-<div class="filter-options" id="filterOptions"></div>
+<div class="filter-options" id="filterOptions"><div class="filter-list" id="filterList"></div></div>
 <button class="btn quiet sm" type="button" id="filterMore" hidden>Show more values</button>
 </div>
 </div>
@@ -757,6 +772,7 @@ boxcheck:svgw('<rect x="4.5" y="4.5" width="15" height="15" rx="4"/><path d="M8.
 grip:'<svg class="ic grip" viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="9" cy="6" r="1.3"/><circle cx="15" cy="6" r="1.3"/><circle cx="9" cy="12" r="1.3"/><circle cx="15" cy="12" r="1.3"/><circle cx="9" cy="18" r="1.3"/><circle cx="15" cy="18" r="1.3"/></svg>',
 sun:svgw('<circle cx="12" cy="12" r="4.3"/><path d="M12 2.5v2.4M12 19.1v2.4M4.6 4.6l1.7 1.7M17.7 17.7l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.6 19.4l1.7-1.7M17.7 6.3l1.7-1.7"/>'),
 moon:svgw('<path d="M20 14.2A8.3 8.3 0 1 1 9.8 4a6.8 6.8 0 0 0 10.2 10.2z"/>'),
+monitor:svgw('<rect x="3" y="4.5" width="18" height="12.5" rx="2.4"/><path d="M8.5 20.5h7M12 17v3.5"/>'),
 chevright:svgw('<path d="M9 6l6 6-6 6"/>')
 };
 
@@ -799,17 +815,20 @@ if(attr==='light')return false;
 return matchMedia('(prefers-color-scheme: dark)').matches;
 }
 const THEME_LABEL={system:'System',light:'Light',dark:'Dark'};
+const THEME_KEYS=Object.keys(THEME_LABEL);
+const THEME_ICON={system:IC.monitor,light:IC.sun,dark:IC.moon};
 function syncThemeChrome(){
 const dark=currentIsDark();
 const meta=document.querySelector('meta[name="theme-color"]');
 if(meta)meta.setAttribute('content',dark?'#17110E':'#FCF9F6');
-const ti=$('themeIco');if(ti)ti.innerHTML=dark?IC.moon:IC.sun;
+const ti=$('themeIco');
 const cur=document.documentElement.getAttribute('data-theme')||'system';
+if(ti.dataset.v!==cur){ti.dataset.v=cur;ti.innerHTML=THEME_ICON[cur]}
 const label='Theme: '+THEME_LABEL[cur];
 const btn=$('btnTheme');
 btn.setAttribute('aria-label',label);
 btn.title=label;
-ddTheme.setVal(THEME_LABEL[cur]);
+themeMenu.style.setProperty('--i',THEME_KEYS.indexOf(cur));
 themeItems.forEach(item=>{
 const selected=item.dataset.v===cur;
 item.classList.toggle('sel',selected);
@@ -1373,7 +1392,7 @@ if(v){api.place();void pop.offsetWidth}
 el.classList.toggle('open',v);pop.classList.toggle('open',v);
 btn.setAttribute('aria-expanded',v?'true':'false');
 if(!v&&pop.parentNode===document.body)api.homeT=setTimeout(()=>{if(!api.open&&pop.parentNode===document.body)el.appendChild(pop)},260);
-document.body.classList.toggle('dd-sheet-open',MOBILE&&ddReg.some(d=>d.open));
+document.body.classList.toggle('dd-sheet-open',MOBILE&&ddReg.some(d=>d.open&&!d.anchored));
 },
 setVal(t){if(val)val.textContent=t},
 setItems(items){pop.innerHTML=items.map(it=>it.sep?'<div class="dd-sep"></div>':it.head?'<div class="dd-head">'+esc(it.head)+'</div>':'<button type="button" class="dd-opt'+(it.sel?' sel':'')+(it.tog?' tog':'')+'" data-v="'+esc(it.v)+'"'+(it.tog?' data-keep="1"':'')+'>'+IC.ck+'<span>'+esc(it.label)+'</span>'+(it.n!=null?'<em>'+nf(it.n)+'</em>':'')+'</button>').join('');if(api.open)api.place()}};
@@ -1391,9 +1410,14 @@ return api;
 const themeButton=$('btnTheme'),themeMenu=$('themeMenu');
 const ddTheme=makeDD($('ddTheme'),setTheme);
 themeButton.setAttribute('aria-haspopup','menu');
-ddTheme.setItems(Object.entries(THEME_LABEL).map(([v,label])=>({v,label})));
+themeMenu.innerHTML=THEME_KEYS.map(v=>'<button type="button" class="dd-opt" role="menuitemradio" tabindex="-1" data-v="'+v+'" aria-label="'+THEME_LABEL[v]+'" title="'+THEME_LABEL[v]+'">'+THEME_ICON[v]+'</button>').join('');
 const themeItems=[...themeMenu.querySelectorAll('.dd-opt')];
-themeItems.forEach(item=>{item.setAttribute('role','menuitemradio');item.tabIndex=-1});
+ddTheme.anchored=true;
+ddTheme.place=()=>{
+const s=themeMenu.style,r=themeButton.getBoundingClientRect(),w=themeMenu.offsetWidth;
+s.top=(r.bottom+8)+'px';
+s.left=clamp(r.right-w,8,innerWidth-w-8)+'px';
+};
 const setThemeMenuOpen=ddTheme.setOpen;
 ddTheme.setOpen=v=>{
 if(ddTheme.open===v)return;
@@ -1414,7 +1438,7 @@ themeMenu.addEventListener('keydown',e=>{
 const i=themeItems.indexOf(document.activeElement),n=themeItems.length;
 if(e.key==='Tab'){ddTheme.setOpen(false);return}
 if(e.key==='Escape'){e.preventDefault();e.stopPropagation();ddTheme.setOpen(false);return}
-const next=e.key==='ArrowDown'?(i+1)%n:e.key==='ArrowUp'?(i+n-1)%n:e.key==='Home'?0:e.key==='End'?n-1:-1;
+const next=e.key==='ArrowDown'||e.key==='ArrowRight'?(i+1)%n:e.key==='ArrowUp'||e.key==='ArrowLeft'?(i+n-1)%n:e.key==='Home'?0:e.key==='End'?n-1:-1;
 if(next!==-1){e.preventDefault();themeItems[next].focus()}
 });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',syncThemeChrome);
