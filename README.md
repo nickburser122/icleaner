@@ -6,7 +6,7 @@ Turns a pasted claims report into a table. It detects the delimiter, finds the t
 
 - `index.html` — the app and import workflow.
 - `claims-view.js` and `claims-view.css` — claim-status translation, presets and view controls.
-- `theme-terracotta.css` — the terracotta theme, loaded last. Light and dark palettes and the Filters panel layout live here.
+- `theme-terracotta.css` — the terracotta theme, loaded last. This is the only palette: light and dark tokens and the Filters panel layout live here. The old green palette has been removed from `index.html`. The favicon uses the logo colours (coral, apricot, lilac).
 - Upstream: [nickburser122/icleaner](https://github.com/nickburser122/icleaner). This copy is in the project preview; no live URL was published.
 - `fonts/` — Instrument Sans, Spline Sans Mono, IBM Plex Sans Arabic (woff2, self-hosted).
 
