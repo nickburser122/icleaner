@@ -1,0 +1,57 @@
+@keyframes fadeIn{from{opacity:0}}
+@keyframes popIn{from{opacity:0;transform:scale(.6)}}
+@keyframes barGrow{from{opacity:0;transform:scaleX(0)}}
+@keyframes drift{to{transform:translate3d(5%,-8px,0) scale(1.08)}}
+@keyframes dotPing{from{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 45%,transparent)}to{box-shadow:0 0 0 7px transparent}}
+@keyframes donePop{0%{transform:scale(.96)}60%{transform:scale(1.03)}}
+
+.hero::before{animation:glow 1.6s var(--ease) .15s backwards,drift 18s ease-in-out 1.8s infinite alternate}
+.hero h1::after{transform-origin:left center;animation:barGrow .9s var(--ease) .45s backwards}
+.sheet::before{transition:opacity .5s var(--ease)}
+.sheet:focus-within::before{opacity:1}
+.sh-count.ok .d{animation:dotPing 1s var(--ease)}
+.steps li,.steps b{transition:background-color .3s var(--ease),border-color .3s var(--ease),color .3s var(--ease)}
+
+.btn.primary,.btn.primary:hover,.btn.primary.done{background-image:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.2) 50%,transparent 58%),linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,0) 60%);background-size:260% 100%,100% 100%;background-position:100% 0,0 0;background-repeat:no-repeat}
+.btn.primary.done{animation:donePop .5s var(--ease)}
+.dd-chev{transition:transform .3s var(--ease)}
+.rowcopy:active{transform:scale(.9);transition-duration:.08s}
+.stat:active{transform:scale(.98)}
+.cpill .ix{transition:background-color .2s var(--ease),border-color .2s var(--ease),color .2s var(--ease),transform .4s cubic-bezier(.34,1.56,.64,1)}
+.cpill:active .ix{transform:scale(.82)}
+.searchbar .qclear{transition:background-color .2s var(--ease),color .2s var(--ease),transform .2s var(--ease)}
+.searchbar .qclear.show{animation:popIn .28s var(--ease)}
+.searchbar .qclear:active{transform:scale(.88)}
+
+input[type=checkbox]:not(.switch input)::after{scale:.4;transition:opacity .16s var(--ease),transform .2s var(--ease),scale .32s cubic-bezier(.34,1.56,.64,1)}
+input[type=checkbox]:not(.switch input):checked::after{scale:1}
+
+.toast{transform:translateY(14px) scale(.96)}
+.toast.on .ic{animation:popIn .5s cubic-bezier(.34,1.56,.64,1) .1s backwards}
+
+.stage-lib.in>.lib-head,.stage-lib.in #dock,.stage-lib.in .searchbar,.stage-lib.in #filterBar,.stage-lib.in .view-actions,.stage-lib.in #tfx,.stage-lib.in #tableFoot{animation:fadeIn .6s var(--ease) backwards}
+.stage-lib.in #dock{animation-delay:.05s}
+.stage-lib.in .searchbar,.stage-lib.in #filterBar,.stage-lib.in .view-actions{animation-delay:.1s}
+.stage-lib.in #tfx{animation-delay:.16s}
+.stage-lib.in #tableFoot{animation-delay:.2s}
+
+body.drawer-open .d-sec{animation:rise .55s var(--ease) .06s backwards}
+body.drawer-open .d-sec:nth-child(2){animation-delay:.1s}
+body.drawer-open .d-sec:nth-child(3){animation-delay:.14s}
+body.drawer-open .d-sec:nth-child(4){animation-delay:.18s}
+body.drawer-open .d-sec:nth-child(5){animation-delay:.22s}
+body.drawer-open .d-sec:nth-child(6){animation-delay:.26s}
+body.drawer-open .d-sec:nth-child(n+7){animation-delay:.3s}
+
+.tablewrap::-webkit-scrollbar-thumb:hover,.prevwrap::-webkit-scrollbar-thumb:hover,.filter-options::-webkit-scrollbar-thumb:hover,.sort-body::-webkit-scrollbar-thumb:hover,.d-body::-webkit-scrollbar-thumb:hover{background-color:var(--border-hover)}
+
+@media (hover:hover){
+.btn.primary:hover{background-position:0 0,0 0;transition:background-color .2s var(--ease),border-color .2s var(--ease),color .2s var(--ease),box-shadow .3s var(--ease),transform .25s var(--ease),opacity .2s,background-position .9s var(--ease)}
+#btnSettings .ic,#dClose .ic,#ddDl .ic{transition:transform .55s var(--ease)}
+#btnSettings:hover .ic{transform:rotate(60deg)}
+#dClose:hover .ic{transform:rotate(90deg)}
+#ddDl .dd-btn:hover .ic{transform:translateY(1.5px)}
+}
+@media (min-width:760px){
+.modal .card{transform:translateY(14px) scale(.985)}
+}

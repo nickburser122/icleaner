@@ -7,6 +7,7 @@ Turns a pasted claims report into a table. It detects the delimiter, finds the t
 - `index.html` — the app and import workflow.
 - `claims-view.js` and `claims-view.css` — claim-status translation, presets and view controls.
 - `theme-terracotta.css` — the terracotta theme, loaded last. This is the only palette: light and dark tokens and the Filters panel layout live here. The old green palette has been removed from `index.html`. The favicon uses the logo colours (coral, apricot, lilac).
+- `polish.css` — the motion and finish layer, loaded after the theme. It only adds animations, transitions and press/hover feedback; it changes no layout, colour token or size. Remove its `<link>` in `index.html` to turn the whole layer off.
 - Upstream: [nickburser122/icleaner](https://github.com/nickburser122/icleaner). This copy is in the project preview; no live URL was published.
 - `fonts/` — Instrument Sans, Spline Sans Mono, IBM Plex Sans Arabic (woff2, self-hosted).
 
@@ -19,7 +20,7 @@ Turns a pasted claims report into a table. It detects the delimiter, finds the t
 
 Dropdowns are custom and placed against the viewport, opening upward when there is no room below. They show as bottom sheets on phones. The header’s Theme dropdown is icon-only: a monitor for System, a sun for Light and a moon for Dark. The button shows the icon of the current mode, a sliding marker shows the selection, and System follows your device’s appearance setting. It opens as a small anchored menu on phones too.
 
-Switching between light and dark cross-fades the whole page over half a second (View Transitions, with a colour-transition fallback in browsers without it). The logo bars sweep in on load and after each toast, in the header mark and the favicon together, with the same timing; the favicon then returns to the static SVG. All motion is skipped when the device asks for reduced motion or when Settings → Motion → Reduce motion is on. Check page: `_check-favicon.html`.
+Switching between light and dark cross-fades the whole page over half a second (View Transitions, with a colour-transition fallback in browsers without it). The logo bars sweep in on load and after each toast, in the header mark and the favicon together, with the same timing; the favicon then returns to the static SVG. `polish.css` adds the smaller touches: the hero underline draws in and the glow behind the paste sheet drifts slowly; the line counter dot pulses once when a paste is recognised; primary buttons get a light sweep on hover and a small pop when Copy succeeds; checkmarks and Copy-chip numbers spring in; the search clear button and the toast icon pop in; the library sections and the Settings cards fade in one after another; centred dialogs scale up slightly as they open; the Settings, Close and Download icons move on hover. All motion is skipped when the device asks for reduced motion or when Settings → Motion → Reduce motion is on. Check page: `_check-favicon.html`.
 
 ## View controls
 
@@ -65,5 +66,4 @@ Pastes of 120,000 characters or more are split and delimiter-sniffed in a Web Wo
 The table renders only the rows in view and pads the rest with spacer rows, so row height is the coordinate system for scrolling. Row height is defined once in CSS (`--rowh` for table rows, `--cardh` for phone cards) and `ROW_H` / `CARD_H` read it from there, so the two can no longer disagree. They are re-read on load, on resize and after fonts load. This matters because a mismatch makes every row drift a few pixels and the error compounds into visible jumping while scrolling, and can put the last rows out of reach. Check page: `_check-scroll.html` (1,200 rows; reports row height versus measured pitch and the drift after scrolling five rows back).
 
 ## Not done
-
 - Preset and claim-status column matching are tuned to claims-report headers. New status wording can be added to the local matcher without changing stored data.
