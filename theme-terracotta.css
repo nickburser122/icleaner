@@ -111,6 +111,11 @@ body::before{background:
 .switch input:checked+.track::after{transform:translateX(17px)}
 .switch input:checked+.track{background:var(--accent)}
 input[type=checkbox]:not(.switch input){border-radius:6px;width:19px;height:19px}
+.scheck input[type=checkbox]:not(.switch input):checked{background:var(--accent-soft);border-color:var(--accent-deep);color:var(--accent-deep)}
+.scheck input[type=checkbox]:not(.switch input),.krow input[type=checkbox]:not(.switch input){transition:background-color .18s var(--ease,ease),border-color .18s var(--ease,ease),box-shadow .22s var(--ease,ease),transform .14s var(--ease,ease)}
+.scheck:hover input[type=checkbox]:not(:checked),.krow:hover input[type=checkbox]:not(:checked){border-color:var(--accent)}
+.scheck input[type=checkbox]:active,.krow input[type=checkbox]:active{transform:scale(.9)}
+.track,.track::after{transition-duration:.24s;transition-timing-function:var(--ease,ease)}
 
 .hero h1{font-weight:650;letter-spacing:-.045em}
 .hero h1::after{content:"";display:block;width:64px;height:5px;border-radius:5px;margin-top:18px;background:var(--spectrum)}
