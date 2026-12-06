@@ -18,8 +18,10 @@ if(statusCache.size>=5000)statusCache.clear();
 statusCache.set(key,kind);
 return kind;
 }
-function viewCell(col,raw,ds=App.ds,enabled=App.ui?.translateStatus!==false){
-return enabled&&isClaimStatus(col,ds)?STATUS_AR[statusKind(raw)]||raw:raw;
+const mergeOn=(ui=App.ui)=>ui?.translateStatus!==false&&ui?.protocolAsRejected!==false;
+function shownKind(raw,merge=mergeOn()){const k=statusKind(raw);return merge&&k==='protocol'?'rejected':k}
+function viewCell(col,raw,ds=App.ds,enabled=App.ui?.translateStatus!==false,merge=App.ui?.protocolAsRejected!==false){
+return enabled&&isClaimStatus(col,ds)?STATUS_AR[shownKind(raw,merge)]||raw:raw;
 }
 function presetDefaultEnabled(){try{return localStorage.getItem('icleaner-id-status-default')!=='off'}catch{return true}}
 function makeFilterKey(v){return String(v??'').trim().toLowerCase()}
@@ -34,7 +36,7 @@ if(keep.length)App.ui.filters[s.id]=keep;else delete App.ui.filters[s.id];
 function restoreView(part){
 if(!App.ds)return;
 const d=defaultUI(App.ds);
-if((part==='translation'||part==='all')&&App.ui.translateStatus!==d.translateStatus){App.ui.translateStatus=d.translateStatus;App.tally={};idxRebuild()}
+if((part==='translation'||part==='all')&&(App.ui.translateStatus!==d.translateStatus||App.ui.protocolAsRejected!==d.protocolAsRejected)){App.ui.translateStatus=d.translateStatus;App.ui.protocolAsRejected=d.protocolAsRejected;App.tally={};idxRebuild()}
 if(part==='sort'||part==='all')setSorts(d.sorts);
 if(part==='filters'||part==='all'){App.ui.filters={};App.ui.changedOnly=false;App.ui.hidePending=d.hidePending}
 if(part==='all'){clearTimeout(sT);App.ui.q='';qInput.value='';qClear.classList.remove('show')}
@@ -42,6 +44,12 @@ refreshClaimView();
 }
 function refreshClaimView(){tw.scrollTop=0;saveUI();renderAll()}
 function toggleTranslation(){if(!claimStatusColumn(App.ds))return;App.ui.translateStatus=!App.ui.translateStatus;App.tally={};idxRebuild();refreshClaimView()}
+function toggleProtocol(){if(!claimStatusColumn(App.ds))return;App.ui.protocolAsRejected=App.ui.protocolAsRejected===false;App.tally={};idxRebuild();refreshClaimView()}
+function syncProtocolSwitch(){
+const status=claimStatusColumn(App.ds);
+$('swProtocol').disabled=!status||!App.ui.translateStatus;
+$('swProtocol').checked=!!status&&App.ui.protocolAsRejected!==false;
+}
 function updateViewActions(){
 const status=claimStatusColumn(App.ds);
 $('translateToggle').hidden=!status;
@@ -50,6 +58,7 @@ $('translateState').textContent=App.ui.translateStatus?'On':'Off';
 $('swTranslate').disabled=!status;
 $('swTranslate').checked=!!status&&App.ui.translateStatus;
 $('swNewPreset').checked=presetDefaultEnabled();
+syncProtocolSwitch();
 }
 let draftFilters=null;
 const FILTER_BATCH=100;
@@ -284,6 +293,7 @@ function bindClaimView(){
 bindSort();
 $('translateToggle').addEventListener('click',toggleTranslation);
 $('swTranslate').addEventListener('change',toggleTranslation);
+$('swProtocol').addEventListener('change',toggleProtocol);
 $('swNewPreset').addEventListener('change',e=>{try{localStorage.setItem('icleaner-id-status-default',e.target.checked?'on':'off')}catch{e.target.checked=presetDefaultEnabled();toast('Could not save the default in this browser','x')}});
 $('filterColumns').addEventListener('click',e=>{
 const b=e.target.closest('[data-column]');if(!b)return;

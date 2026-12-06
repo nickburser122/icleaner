@@ -280,6 +280,7 @@ tbody tr.chg td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
 .d-sec:last-child{background:var(--p-rose-bg)}
 .d-sec .switch{display:flex;width:100%;justify-content:space-between;flex-direction:row-reverse;gap:14px;padding:4px 0}
 .d-sec .swlab{font-size:14px;color:var(--ink)}
+.d-sec .d-hint+.switch{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
 .d-title{font-size:16px}
 .d-foot{background:transparent;border-top-color:var(--line-soft)}
 

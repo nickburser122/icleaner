@@ -605,6 +605,8 @@ th .sar{transition:opacity .2s,transform .3s var(--ease)}
 <p class="d-hint">Sets the initial Copy columns when both fields are present. Existing selections stay unchanged.</p>
 <label class="switch"><input type="checkbox" id="swTranslate" checked disabled><span class="track"></span><span class="swlab">Translate claim status for this dataset</span></label>
 <p class="d-hint">Only recognized claim statuses appear in Arabic in the table and copied or downloaded results. New datasets start with translation on, Pending hidden, and Status sorted A–Z.</p>
+<label class="switch"><input type="checkbox" id="swProtocol" checked disabled><span class="track"></span><span class="swlab">Show Follow ST Protocol as رفض</span></label>
+<p class="d-hint">On by default. Follow ST Protocol results appear as رفض (Rejected) in the table, search, copy and downloads. Turn it off to show يتم اتباع البروتوكول again. Needs translation on; stored rows are not changed.</p>
 </section>
 <section class="d-sec">
 <h3 class="d-title">Search</h3>
@@ -1151,7 +1153,7 @@ const d=IDX.dict;
 for(let ri=0;ri<App.rows.length;ri++){
 const cells=App.rows[ri].cells;
 for(const i of sc){
-const shown=App.ui.translateStatus&&App.ds.columns[i].id===status?(STATUS_AR[statusKind(cells[i])]||cells[i]):cells[i];
+const shown=App.ui.translateStatus&&App.ds.columns[i].id===status?(STATUS_AR[shownKind(cells[i])]||cells[i]):cells[i];
 const toks=tokenize(cells[i]);
 if(shown!==cells[i])for(const token of tokenize(shown))if(!toks.includes(token))toks.push(token);
 for(const t of toks){let s=d.get(t);if(!s){s=new Set();d.set(t,s)}s.add(ri)}
@@ -1263,7 +1265,7 @@ const App={datasets:[],ds:null,rows:[],byKey:new Map(),view:[],ui:null,tally:{},
 function defaultUI(ds){
 const all=ds.columns.map(c=>c.id),status=claimStatusColumn(ds);
 const def=(presetDefaultEnabled()?presetColumns(ds,PSET[0]):null)||presetColumns(ds,PSET[1])||all;
-return{q:'',filters:{},changedOnly:false,hidePending:!!status,translateStatus:true,sortKey:status?.id||null,sortDir:1,sorts:status?[{k:status.id,d:1}]:[],fuzzy:true,exHeader:true,filterCols:null,
+return{q:'',filters:{},changedOnly:false,hidePending:!!status,translateStatus:true,protocolAsRejected:true,sortKey:status?.id||null,sortDir:1,sorts:status?[{k:status.id,d:1}]:[],fuzzy:true,exHeader:true,filterCols:null,
 exOrder:def.concat(all.filter(k=>!def.includes(k))),exSel:def.slice(),scrollTop:0};
 }
 function normalizeUI(ds,u){
@@ -1301,7 +1303,7 @@ if(App.tally[id])return App.tally[id];
 const i=colIdx(id),m=new Map(),translate=App.ui.translateStatus&&isClaimStatus(App.ds.columns[i]);
 for(const r of App.rows){
 const original=(r.cells[i]||'').trim();if(!original)continue;
-const raw=(translate&&STATUS_AR[statusKind(original)])||original;
+const raw=(translate&&STATUS_AR[shownKind(original)])||original;
 const k=raw.toLowerCase();
 const e=m.get(k)||{n:0,label:raw};e.n++;m.set(k,e);
 }
@@ -1314,7 +1316,7 @@ const DUR_D={min:1/1440,mins:1/1440,minute:1/1440,minutes:1/1440,hour:1/24,hours
 day:1,days:1,week:7,weeks:7,month:30.4375,months:30.4375,year:365.25,years:365.25};
 function sortVal(r,i,col,status){
 const v=r.cells[i]||'';
-if(status)return STATUS_EN[statusKind(v)]||v;
+if(status)return STATUS_EN[shownKind(v)]||v;
 if(col.type==='date')return dateTs(v,col.dayFirst)||-Infinity;
 if(col.type==='duration'){
 const d=durVal(v);if(!d)return -Infinity;
@@ -1375,7 +1377,7 @@ if(/^(rejected|cancelled|canceled|failed|expired|no|out of stock)$/.test(k))retu
 let h=0;for(let i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))>>>0;
 return PAL[h%PAL.length];
 }
-function pillHTML(v,raw=v,status=false){return '<span class="pill '+pillClass((status&&STATUS_EN[statusKind(raw)])||raw)+'"><span dir="auto">'+hl(v)+'</span></span>'}
+function pillHTML(v,raw=v,status=false){return '<span class="pill '+pillClass((status&&STATUS_EN[shownKind(raw)])||raw)+'"><span dir="auto">'+hl(v)+'</span></span>'}
 function cellHTML(cells,col,i,status){
 const raw=cells[i]||'';
 if(status)return '<td dir="auto">'+(raw?pillHTML(viewCell(col,raw),raw,true):'<span class="dash">—</span>')+'</td>';
@@ -2008,6 +2010,7 @@ function renderSettings(){
 $('swNewPreset').checked=presetDefaultEnabled();
 $('swTranslate').disabled=!claimStatusColumn(App.ds);
 $('swTranslate').checked=!!claimStatusColumn(App.ds)&&App.ui.translateStatus;
+syncProtocolSwitch();
 if(!App.ds){gridSearch.innerHTML='';gridVis.innerHTML='';$('secFilterChips').hidden=true;$('dStat').textContent='No dataset open';$('swFuzzy').disabled=true;return}
 $('swFuzzy').disabled=false;
 gridSearch.innerHTML=App.ds.columns.map(c=>'<label class="scheck"><input type="checkbox" data-sc="'+c.id+'"'+(c.searchable?' checked':'')+'><span>'+esc(c.label)+'</span></label>').join('');
@@ -2394,13 +2397,14 @@ else c.dayFirst=v==='1';
 snapOverrides(RV.a);recomputeRV();
 }
 function renderRVPrev(a,d){
+const rvOwn=RV.targetId&&RV.targetId===App.ds?.id,rvTr=rvOwn?App.ui.translateStatus:true,rvMg=rvTr&&(!rvOwn||App.ui.protocolAsRejected!==false);
 const cols=a.cols,all=d&&d.prepped?d.prepped:prepRows(a.body,cols,a.sink),rows=all.slice(0,PREVIEW_N);
 rvEl.prevN.textContent=all.length>rows.length?'first '+rows.length+' of '+nf(all.length)+' rows':all.length>1?'all '+all.length+' rows':all.length?'1 row':'';
 let h='<table><thead><tr>'+cols.map(c=>'<th'+(RIGHT.has(c.type)?' class="rt"':'')+' title="'+esc(c.label)+'"><span class="pv">'+esc(c.label)+'</span></th>').join('')+'</tr></thead><tbody>';
 for(const r of rows){
 h+='<tr>'+cols.map((c,i)=>{
-const raw=r.cells[i]||'',status=isClaimStatus(c,{columns:cols}),v=viewCell(c,raw,{columns:cols},RV.targetId&&RV.targetId===App.ds?.id?App.ui.translateStatus:true);
-if(c.type==='enum'||status)return '<td dir="auto">'+(v?'<span class="pill '+pillClass((status&&STATUS_EN[statusKind(raw)])||raw)+'"><span dir="auto">'+esc(v)+'</span></span>':'<span class="dash">—</span>')+'</td>';
+const raw=r.cells[i]||'',status=isClaimStatus(c,{columns:cols}),v=viewCell(c,raw,{columns:cols},rvTr,rvMg);
+if(c.type==='enum'||status)return '<td dir="auto">'+(v?'<span class="pill '+pillClass((status&&STATUS_EN[shownKind(raw,rvMg)])||raw)+'"><span dir="auto">'+esc(v)+'</span></span>':'<span class="dash">—</span>')+'</td>';
 if(!v)return '<td><span class="dash">—</span></td>';
 if(RIGHT.has(c.type))return '<td class="cn"><span class="pv">'+esc(v)+'</span></td>';
 if(c.type==='code')return '<td class="mono"><span class="pv">'+esc(v)+'</span></td>';
@@ -2779,6 +2783,7 @@ const variants=[[' Awaiting decision! ','pending'],['Approval granted','approved
 check('Claim status recognizes wording variants but leaves ambiguous values unchanged',variants.every(([text,kind])=>statusKind(text)===kind));
 check('The translation is scoped to the claim status column',viewCell(sampleSchema.columns[10],'Approved',sampleSchema,true)===STATUS_AR.approved&&viewCell(sampleSchema.columns[3],'Approved',sampleSchema,true)==='Approved'&&viewCell(sampleSchema.columns[10],'Approved',sampleSchema,false)==='Approved');
 check('Under Review translates to the exact Pending label and preserves the raw wording when off',viewCell(sampleSchema.columns[10],'Under Review',sampleSchema,true)==='قيد الانتظار'&&viewCell(sampleSchema.columns[10],'Under Review',sampleSchema,false)==='Under Review');
+check('Follow ST Protocol shows as Rejected by default and keeps its own label when that is turned off',viewCell(sampleSchema.columns[10],'Follow ST Protocol',sampleSchema,true,true)===STATUS_AR.rejected&&viewCell(sampleSchema.columns[10],'Follow ST Protocol',sampleSchema,true,false)===STATUS_AR.protocol&&viewCell(sampleSchema.columns[10],'Follow ST Protocol',sampleSchema,false,true)==='Follow ST Protocol'&&viewCell(sampleSchema.columns[10],'Rejected',sampleSchema,true,false)===STATUS_AR.rejected);
 const migrated=normalizeUI(sampleSchema,{filters:{c10:'pending'},sortKey:'c2',exOrder:['c3','c10'],exSel:['c3','c10']});
 check('Existing status filters, sorting and Copy selections survive the settings upgrade',migrated.filters.c10[0]==='pending'&&!migrated.hidePending&&migrated.sortKey==='c2'&&migrated.sorts.length===1&&migrated.sorts[0].k==='c2'&&migrated.exSel.join(',')==='c3,c10');
 const withChrome=[fx.header.join('\t'),'Search claims…',...fx.rows.map(r=>r.join('\t'))].join('\n');
