@@ -472,7 +472,7 @@ input[type=checkbox]:not(.switch input):hover{border-color:var(--accent)}
 .hero>:nth-child(3){animation-delay:.1s}
 .hero>:nth-child(4){animation-delay:.16s}
 .hero>:nth-child(5){animation-delay:.24s}
-@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+@keyframes rise{from{opacity:.01;transform:translateY(10px)}}
 @keyframes glow{from{opacity:0}}
 .stage-lib{transition:opacity .5s var(--ease),transform .6s var(--ease)}
 tbody td{transition:background-color .14s}
@@ -606,7 +606,7 @@ th .sar{transition:opacity .2s,transform .3s var(--ease)}
 <label class="switch"><input type="checkbox" id="swTranslate" checked disabled><span class="track"></span><span class="swlab">Translate claim status for this dataset</span></label>
 <p class="d-hint">Only recognized claim statuses appear in Arabic in the table and copied or downloaded results. New datasets start with translation on, Pending hidden, and Status sorted A–Z.</p>
 <label class="switch"><input type="checkbox" id="swProtocol" checked disabled><span class="track"></span><span class="swlab">Show Follow ST Protocol as رفض</span></label>
-<p class="d-hint">On by default. Follow ST Protocol results appear as رفض (Rejected) in the table, search, copy and downloads. Turn it off to show يتم اتباع البروتوكول again. Needs translation on; stored rows are not changed.</p>
+<p class="d-hint">On by default. Follow ST Protocol results appear as رفض (Rejected) in the table, search, copy and downloads. Turn it off to show يتم اتباع البروتوكول again. Works with translation on or off: with translation off those rows read Rejected. Stored rows are not changed.</p>
 </section>
 <section class="d-sec">
 <h3 class="d-title">Search</h3>
@@ -1153,7 +1153,7 @@ const d=IDX.dict;
 for(let ri=0;ri<App.rows.length;ri++){
 const cells=App.rows[ri].cells;
 for(const i of sc){
-const shown=App.ui.translateStatus&&App.ds.columns[i].id===status?(STATUS_AR[shownKind(cells[i])]||cells[i]):cells[i];
+const shown=App.ds.columns[i].id===status?statusLabel(cells[i]):cells[i];
 const toks=tokenize(cells[i]);
 if(shown!==cells[i])for(const token of tokenize(shown))if(!toks.includes(token))toks.push(token);
 for(const t of toks){let s=d.get(t);if(!s){s=new Set();d.set(t,s)}s.add(ri)}
@@ -1300,10 +1300,10 @@ const saveDataset=()=>App.ds?dbPut('datasets',App.ds).catch(()=>{}):null;
 function colIdx(id){return App.ds.columns.findIndex(c=>c.id===id)}
 function tallyOf(id){
 if(App.tally[id])return App.tally[id];
-const i=colIdx(id),m=new Map(),translate=App.ui.translateStatus&&isClaimStatus(App.ds.columns[i]);
+const i=colIdx(id),m=new Map(),status=isClaimStatus(App.ds.columns[i]);
 for(const r of App.rows){
 const original=(r.cells[i]||'').trim();if(!original)continue;
-const raw=(translate&&STATUS_AR[shownKind(original)])||original;
+const raw=status?statusLabel(original):original;
 const k=raw.toLowerCase();
 const e=m.get(k)||{n:0,label:raw};e.n++;m.set(k,e);
 }
@@ -2397,7 +2397,7 @@ else c.dayFirst=v==='1';
 snapOverrides(RV.a);recomputeRV();
 }
 function renderRVPrev(a,d){
-const rvOwn=RV.targetId&&RV.targetId===App.ds?.id,rvTr=rvOwn?App.ui.translateStatus:true,rvMg=rvTr&&(!rvOwn||App.ui.protocolAsRejected!==false);
+const rvOwn=RV.targetId&&RV.targetId===App.ds?.id,rvTr=rvOwn?App.ui.translateStatus:true,rvMg=!rvOwn||App.ui.protocolAsRejected!==false;
 const cols=a.cols,all=d&&d.prepped?d.prepped:prepRows(a.body,cols,a.sink),rows=all.slice(0,PREVIEW_N);
 rvEl.prevN.textContent=all.length>rows.length?'first '+rows.length+' of '+nf(all.length)+' rows':all.length>1?'all '+all.length+' rows':all.length?'1 row':'';
 let h='<table><thead><tr>'+cols.map(c=>'<th'+(RIGHT.has(c.type)?' class="rt"':'')+' title="'+esc(c.label)+'"><span class="pv">'+esc(c.label)+'</span></th>').join('')+'</tr></thead><tbody>';
@@ -2779,11 +2779,11 @@ App.datasets=[];
 const fx=selftestFixtures();
 const sampleSchema={columns:fx.header.map((label,i)=>({label,id:'c'+i}))};
 check('ID · Status selects National ID before Claim ID',presetColumns(sampleSchema,PSET[0])?.join(',')==='c4,c10');
-const variants=[[' Awaiting decision! ','pending'],['Approval granted','approved'],['Please follow the S.T. protocol','protocol'],['Claim denied','rejected'],['Not yet approved','pending'],['Conditionally approved',''],['Under Review','pending'],['Claim is under medical review','pending'],['Approved after review','']];
+const variants=[[' Awaiting decision! ','pending'],['Approval granted','approved'],['Please follow the S.T. protocol','protocol'],['Claim denied','rejected'],['Not yet approved','pending'],['Conditionally approved',''],['Under Review','pending'],['Claim is under medical review','pending'],['Approved after review',''],['Denied by insurer','rejected'],['Rejected - missing documents','rejected'],['Refused','rejected'],['Not authorised','rejected'],['Rejected / Denied','rejected'],['Rejected, later approved',''],['مرفوضة','rejected'],['Accepted','approved'],['Has been approved','approved'],['Approved by payer on 12/03/2026','approved'],['Approved, Accepted','approved'],['مقبول','approved'],['Partially approved',''],['Approved / Rejected','']];
 check('Claim status recognizes wording variants but leaves ambiguous values unchanged',variants.every(([text,kind])=>statusKind(text)===kind));
 check('The translation is scoped to the claim status column',viewCell(sampleSchema.columns[10],'Approved',sampleSchema,true)===STATUS_AR.approved&&viewCell(sampleSchema.columns[3],'Approved',sampleSchema,true)==='Approved'&&viewCell(sampleSchema.columns[10],'Approved',sampleSchema,false)==='Approved');
 check('Under Review translates to the exact Pending label and preserves the raw wording when off',viewCell(sampleSchema.columns[10],'Under Review',sampleSchema,true)==='قيد الانتظار'&&viewCell(sampleSchema.columns[10],'Under Review',sampleSchema,false)==='Under Review');
-check('Follow ST Protocol shows as Rejected by default and keeps its own label when that is turned off',viewCell(sampleSchema.columns[10],'Follow ST Protocol',sampleSchema,true,true)===STATUS_AR.rejected&&viewCell(sampleSchema.columns[10],'Follow ST Protocol',sampleSchema,true,false)===STATUS_AR.protocol&&viewCell(sampleSchema.columns[10],'Follow ST Protocol',sampleSchema,false,true)==='Follow ST Protocol'&&viewCell(sampleSchema.columns[10],'Rejected',sampleSchema,true,false)===STATUS_AR.rejected);
+check('Follow ST Protocol shows as Rejected by default and keeps its own label when that is turned off',viewCell(sampleSchema.columns[10],'Follow ST Protocol',sampleSchema,true,true)===STATUS_AR.rejected&&viewCell(sampleSchema.columns[10],'Follow ST Protocol',sampleSchema,true,false)===STATUS_AR.protocol&&viewCell(sampleSchema.columns[10],'Follow ST Protocol',sampleSchema,false,true)===STATUS_EN.rejected&&viewCell(sampleSchema.columns[10],'Follow ST Protocol',sampleSchema,false,false)==='Follow ST Protocol'&&viewCell(sampleSchema.columns[10],'Denied',sampleSchema,false,true)==='Denied'&&viewCell(sampleSchema.columns[10],'Rejected',sampleSchema,true,false)===STATUS_AR.rejected);
 const migrated=normalizeUI(sampleSchema,{filters:{c10:'pending'},sortKey:'c2',exOrder:['c3','c10'],exSel:['c3','c10']});
 check('Existing status filters, sorting and Copy selections survive the settings upgrade',migrated.filters.c10[0]==='pending'&&!migrated.hidePending&&migrated.sortKey==='c2'&&migrated.sorts.length===1&&migrated.sorts[0].k==='c2'&&migrated.exSel.join(',')==='c3,c10');
 const withChrome=[fx.header.join('\t'),'Search claims…',...fx.rows.map(r=>r.join('\t'))].join('\n');

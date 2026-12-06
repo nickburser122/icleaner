@@ -5,23 +5,48 @@ const labelKey=value=>String(value||'').normalize('NFKC').trim().replace(/[\s_�
 const claimStatusColumn=ds=>ds?.columns.find(c=>/^claim (?:status|approval|decision)$/i.test(labelKey(c.label)))||ds?.columns.find(c=>/^status$/i.test(labelKey(c.label)))||ds?.columns.find(c=>STATUS_HEADER.test(labelKey(c.label)));
 const isClaimStatus=(c,ds=App.ds)=>!!c&&c.id===claimStatusColumn(ds)?.id;
 const statusCache=new Map();
+const STATUS_LEAD='(?:(?:has been|have been|had been|was|were|is|are|been|got|now|already|fully|finally|final|totally|completely|automatically|auto|system|manually|medically|clinically|technically|administratively) )*';
+const STATUS_OK_RE=new RegExp('^(?:'+STATUS_LEAD+'(?:approved|approve|approval(?: (?:granted|confirmed|given|issued|received|obtained))?|accepted|acceptance|accept|authorized|authorised|granted|cleared|passed|allowed)|موافق عليها|موافق عليه|موافقة|موافق|تمت الموافقة|تم الموافقة|تم القبول|تم الاعتماد|مقبولة|مقبول|معتمدة|معتمد|مصرح به|مصرح)(?: (.+))?$');
+const STATUS_NO_RE=new RegExp('^(?:'+STATUS_LEAD+'(?:rejected|rejection|reject|denied|denial|deny|declined|decline|refused|refusal|refuse|disapproved|disapproval|disapprove|unapproved|disallowed|unauthorized|unauthorised|turned down|not (?:approved|accepted|authorized|authorised|granted|allowed|covered|cleared|passed)|non ?(?:approved|covered)|no approval|approval (?:denied|rejected|declined|refused|withheld))|تم رفض|تم الرفض|مرفوضة|مرفوض|رفض|غير موافق عليها|غير موافق عليه|غير موافق|غير مقبولة|غير مقبول|غير معتمدة|غير معتمد)(?: (.+))?$');
+const STATUS_OK_TAIL=/^(?:(?:by|from|via|per|on|at|dated?|as of) .+|\d[\d ]*)$/;
+const STATUS_REASON=/^(?:due to|because|reason)\b/;
+const STATUS_OPEN=/\b(?:pending|review\w*|appeal\w*|reopen\w*|overturn\w*|revers\w*|resubmi\w*|protocol|awaiting|waiting|hold|yet|then|later|but)\b/;
+const STATUS_FLIP_OK=/\b(?:reject\w*|denied|denial|declin\w*|refus\w*|condition\w*|partial\w*|except\w*|subject|limited|only)\b/;
+const STATUS_FLIP_NO=/\b(?:approved|accepted|granted|authori[sz]ed)\b/;
+const STATUS_NEG=/\b(?:not|non|never|un) ?(?:approved|accepted|granted|authori[sz]ed)\b/g;
+const STATUS_SPLIT=/[\/|,;،؛\n\r]+|\s[-–—]\s|\s(?:and|or|&|و)\s/i;
+function okStatus(s){const m=STATUS_OK_RE.exec(s);return!!m&&(!m[1]||(STATUS_OK_TAIL.test(m[1])&&!STATUS_OPEN.test(m[1])&&!STATUS_FLIP_OK.test(m[1])))}
+function noStatus(s){const m=STATUS_NO_RE.exec(s);return!!m&&(!m[1]||STATUS_REASON.test(m[1])||(!STATUS_OPEN.test(m[1])&&!STATUS_FLIP_NO.test(m[1].replace(STATUS_NEG,''))))}
+function statusOf(text){
+const s=String(text).normalize('NFKC').toLowerCase().replace(/[\u0640\u064b-\u065f]/g,'').replace(/s\s*\.\s*t\b/g,'st').replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/^(?:(?:claim|request|authorization|approval) )?(?:status|decision)\s+|^(?:this |the )?(?:claim|request|case)\s+(?!(?:approval|decision) pending\b)(?:(?:has been|was|is)\s+)?|^(?:currently|still)\s+/,'').replace(/\s+(?:status|claim)$/,'');
+let kind='';
+if(/^(?:pending(?: (?:approval|review|decision|authorization|response|confirmation))?|(?:approval|decision|review) pending|(?:under|in) (?:(?:clinical|medical|manual) )?review|awaiting (?:approval|review|decision|authorization|response|confirmation|processing)|waiting(?: for (?:approval|review|decision|authorization|response|confirmation|processing))?|on hold (?:pending|for) (?:approval|review|decision)|not yet approved|in (?:the )?queue|queued for (?:review|approval)|قيد الانتظار|بانتظار (?:الموافقة|المراجعة|القرار)|في الانتظار|معلق|معلقة)$/.test(s))kind='pending';
+else if(okStatus(s)||/^(?:موافقة|موافق عليه|تمت الموافقة|معتمد)$/.test(s))kind='approved';
+else if(/^(?:(?:follow(?:ing)?|apply|use|adhere to|please follow|must follow|continue (?:with|following)|proceed (?:with|according to)) (?:the )?(?:st|step therapy) protocol|(?:st|step therapy) protocol(?: (?:to be followed|required|applies|must be followed))|(?:follow|apply|use) protocol (?:st|step therapy)|يتم اتباع البروتوكول|اتبع البروتوكول|اتباع البروتوكول)$/.test(s))kind='protocol';
+else if(noStatus(s)||/^(?:رفض|مرفوض|تم الرفض|غير موافق عليه)$/.test(s))kind='rejected';
+return kind;
+}
 function statusKind(raw){
 const key=String(raw??'');
 if(statusCache.has(key))return statusCache.get(key);
-const s=key.normalize('NFKC').toLowerCase().replace(/[\u0640\u064b-\u065f]/g,'').replace(/s\s*\.\s*t\b/g,'st').replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/^(?:(?:claim|request|authorization|approval) )?(?:status|decision)\s+|^(?:this |the )?(?:claim|request|case)\s+(?!(?:approval|decision) pending\b)(?:(?:has been|was|is)\s+)?|^(?:currently|still)\s+/,'').replace(/\s+(?:status|claim)$/,'');
-let kind='';
-if(/^(?:pending(?: (?:approval|review|decision|authorization|response|confirmation))?|(?:approval|decision|review) pending|(?:under|in) (?:(?:clinical|medical|manual) )?review|awaiting (?:approval|review|decision|authorization|response|confirmation|processing)|waiting(?: for (?:approval|review|decision|authorization|response|confirmation|processing))?|on hold (?:pending|for) (?:approval|review|decision)|not yet approved|in (?:the )?queue|queued for (?:review|approval)|قيد الانتظار|بانتظار (?:الموافقة|المراجعة|القرار)|في الانتظار|معلق|معلقة)$/.test(s))kind='pending';
-else if(/^(?:(?:fully |finally )?(?:approved|accepted|authorized|authorised|granted)|approval (?:granted|confirmed)|(?:has been )?approved by (?:the )?(?:reviewer|insurer|payer|team)|موافقة|موافق عليه|تمت الموافقة|معتمد)$/.test(s))kind='approved';
-else if(/^(?:(?:follow(?:ing)?|apply|use|adhere to|please follow|must follow|continue (?:with|following)|proceed (?:with|according to)) (?:the )?(?:st|step therapy) protocol|(?:st|step therapy) protocol(?: (?:to be followed|required|applies|must be followed))|(?:follow|apply|use) protocol (?:st|step therapy)|يتم اتباع البروتوكول|اتبع البروتوكول|اتباع البروتوكول)$/.test(s))kind='protocol';
-else if(/^(?:(?:fully |finally )?(?:rejected|denied|declined|not approved|disapproved)|(?:rejected|denied|declined) by (?:the )?(?:reviewer|insurer|payer|team)|(?:rejected|denied|declined) (?:due to|because of|reason) .+|رفض|مرفوض|تم الرفض|غير موافق عليه)$/.test(s))kind='rejected';
+let kind=statusOf(key);
+if(!kind){
+const parts=key.split(STATUS_SPLIT).filter(p=>p&&p.trim());
+if(parts.length>1){const kinds=new Set(parts.map(statusOf));if(kinds.size===1)kind=[...kinds][0]}
+}
 if(statusCache.size>=5000)statusCache.clear();
 statusCache.set(key,kind);
 return kind;
 }
-const mergeOn=(ui=App.ui)=>ui?.translateStatus!==false&&ui?.protocolAsRejected!==false;
+const mergeOn=(ui=App.ui)=>ui?.protocolAsRejected!==false;
 function shownKind(raw,merge=mergeOn()){const k=statusKind(raw);return merge&&k==='protocol'?'rejected':k}
-function viewCell(col,raw,ds=App.ds,enabled=App.ui?.translateStatus!==false,merge=App.ui?.protocolAsRejected!==false){
-return enabled&&isClaimStatus(col,ds)?STATUS_AR[shownKind(raw,merge)]||raw:raw;
+function statusLabel(raw,enabled=App.ui?.translateStatus!==false,merge=mergeOn()){
+const k=shownKind(raw,merge);
+if(enabled)return STATUS_AR[k]||raw;
+return k==='rejected'&&statusKind(raw)==='protocol'?STATUS_EN.rejected:raw;
+}
+function viewCell(col,raw,ds=App.ds,enabled=App.ui?.translateStatus!==false,merge=mergeOn()){
+return isClaimStatus(col,ds)?statusLabel(raw,enabled,merge):raw;
 }
 function presetDefaultEnabled(){try{return localStorage.getItem('icleaner-id-status-default')!=='off'}catch{return true}}
 function makeFilterKey(v){return String(v??'').trim().toLowerCase()}
@@ -47,7 +72,7 @@ function toggleTranslation(){if(!claimStatusColumn(App.ds))return;App.ui.transla
 function toggleProtocol(){if(!claimStatusColumn(App.ds))return;App.ui.protocolAsRejected=App.ui.protocolAsRejected===false;App.tally={};idxRebuild();refreshClaimView()}
 function syncProtocolSwitch(){
 const status=claimStatusColumn(App.ds);
-$('swProtocol').disabled=!status||!App.ui.translateStatus;
+$('swProtocol').disabled=!status;
 $('swProtocol').checked=!!status&&App.ui.protocolAsRejected!==false;
 }
 function updateViewActions(){

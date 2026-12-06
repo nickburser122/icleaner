@@ -4,7 +4,7 @@
 <body><div id="bar">running</div><iframe id="f" src="index.html"></iframe>
 <script>
 const f=document.getElementById('f'),bar=document.getElementById('bar'),wait=ms=>new Promise(r=>setTimeout(r,ms));
-const S=['Approved','Follow ST Protocol','Rejected','Pending','Please follow the S.T. protocol','Approved','Claim denied','Follow ST Protocol'];
+const S=['Approved','Follow ST Protocol','Rejected','Pending','Please follow the S.T. protocol','Approved','Claim denied','Follow ST Protocol','Denied by insurer','Rejected - missing documents','Accepted','Refused / Declined'];
 const text=['Claim ID\tPatient\tNational ID\tStatus',...S.map((s,i)=>(100101+i*7)+'\tPatient '+(i+1)+'\t2900101000000'+i+'\t'+s)].join('\n');
 f.addEventListener('load',async()=>{
 try{
@@ -30,8 +30,15 @@ log.push('off      clipped pills='+cut+' of '+d.querySelectorAll('#tw .pill').le
 sw.click();
 await wait(500);
 log.push('back on  on='+sw.checked+' saved='+w.eval('App.ui.protocolAsRejected')+' :: '+out());
+d.getElementById('swTranslate').click();
+await wait(500);
+log.push('tr off   on='+sw.checked+' disabled='+sw.disabled+' :: '+out());
+log.push('tr off   '+pills());
+sw.click();
+await wait(500);
+log.push('tr off, protocol off :: '+out());
 bar.textContent=log.join('\n');
-console.log(log.join('\n'));
+for(const line of log.slice(-3))console.log(line.slice(0,900));
 }catch(e){bar.textContent='ERROR '+e.message;console.log('ERROR '+e.message)}
 bar.id='done';
 });

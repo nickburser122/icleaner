@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LCP check</title>
+<style>html,body{margin:0;height:100%}iframe{border:0;width:100%;height:100%}</style>
+</head>
+<body>
+<iframe id="f"></iframe>
+<script>
+const f=document.getElementById('f');
+const page=new URLSearchParams(location.search).get('page')||'index.html';
+f.addEventListener('load',()=>{
+const w=f.contentWindow;
+const seen=[];
+const name=el=>el?el.tagName.toLowerCase()+(el.id?'#'+el.id:'')+(el.className&&el.className.baseVal===undefined?'.'+String(el.className).trim().replace(/\s+/g,'.'):''):'(none)';
+try{
+new w.PerformanceObserver(l=>{for(const e of l.getEntries())seen.push(e)}).observe({type:'largest-contentful-paint',buffered:true});
+}catch(e){console.log('LCP observer unavailable: '+e.message)}
+setTimeout(()=>{
+const nav=w.performance.getEntriesByType('navigation')[0];
+for(const p of w.performance.getEntriesByType('paint'))console.log(p.name+' '+Math.round(p.startTime)+'ms');
+for(const e of seen)console.log('LCP candidate '+Math.round(e.startTime)+'ms size '+Math.round(e.size)+' '+name(e.element)+' "'+String(e.element?.textContent||'').trim().slice(0,40)+'"');
+if(!seen.length)console.log('LCP candidates: none reported');
+if(nav)console.log('responseEnd '+Math.round(nav.responseEnd)+'ms domInteractive '+Math.round(nav.domInteractive)+'ms DCL '+Math.round(nav.domContentLoadedEventEnd)+'ms load '+Math.round(nav.loadEventEnd)+'ms');
+const res=w.performance.getEntriesByType('resource').map(r=>r.name.split('/').pop()+' '+Math.round(r.startTime)+'-'+Math.round(r.responseEnd)+(r.renderBlockingStatus?' '+r.renderBlockingStatus:''));
+console.log('resources: '+res.join(' | '));
+const h=w.document.querySelector('.hero h1'),s=w.document.querySelector('.hero');
+if(h){const c=w.getComputedStyle(h),cs=w.getComputedStyle(s);console.log('h1 font '+c.fontFamily.split(',')[0]+' '+c.fontSize+' anim '+c.animationName+' opacity '+c.opacity+' | hero anim '+cs.animationName+' opacity '+cs.opacity)}
+},3500);
+});
+f.src=page;
+</script>
+</body>
+</html>
