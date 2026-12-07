@@ -8,7 +8,8 @@ Turns a pasted claims report into a table. It detects the delimiter, finds the t
 - `claims-view.js` and `claims-view.css` — claim-status translation, presets and view controls.
 - `theme-terracotta.css` — the terracotta theme, loaded last. This is the only palette: light and dark tokens and the Filters panel layout live here. The old green palette has been removed from `index.html`. The favicon uses the logo colours (coral, apricot, lilac).
 - `polish.css` — the motion and finish layer, loaded after the theme. It only adds animations, transitions and press/hover feedback; it changes no layout, colour token or size. Remove its `<link>` in `index.html` to turn the whole layer off.
-- Upstream: [nickburser122/icleaner](https://github.com/nickburser122/icleaner). This copy is in the project preview; no live URL was published.
+- Upstream: [nickburser122/icleaner](https://github.com/nickburser122/icleaner), copied at commit `1c9fdb2`. This copy is in the project preview; no live URL was published.
+- Production files only: `index.html`, `claims-view.js`, `claims-view.css`, `theme-terracotta.css`, `polish.css` and `fonts/`. The upstream `_check-*.html` pages, `_check-table.js` and `_src/` are not included, so the check pages named below exist only upstream.
 - `fonts/` — Instrument Sans, Spline Sans Mono, IBM Plex Sans Arabic (woff2, self-hosted).
 
 ## Flow
@@ -63,7 +64,13 @@ No network calls to other hosts; fonts and icons are local. Not installable; no 
 
 ## Performance
 
-The landing heading is the Largest Contentful Paint element. Its entrance animation used to start at opacity 0, so the browser did not count it as painted until the animation ended, about 0.8s after first paint. It now starts at opacity .01, which looks the same and lets the heading count at first paint. Check page: `_check-lcp.html` (reports first paint, LCP candidates and resource timings; `?page=` picks another page).
+The landing heading is the Largest Contentful Paint element. Three things keep it early:
+
+- The app script no longer runs before the first paint. It sits in the page as inert text (`<script type="text/plain" id="appSrc">`) and a small loader at the end of `index.html` loads `claims-view.js` and then runs the app right after the first frame. The order of the two scripts is unchanged. If the tab is opened in the background the app starts immediately.
+- The heading slides in without a fade, so it is fully opaque in the first frame. The other hero elements still fade and rise.
+- Only the heading font is preloaded at high priority. The monospace font and `claims-view.js` are preloaded at low priority so they do not compete with the stylesheets.
+
+Not measured with Lighthouse in this project; re-run it on the published URL to confirm the number.
 
 Pastes of 120,000 characters or more are split and delimiter-sniffed in a Web Worker built from the page's own functions (no extra file, no network). The rest of the analysis runs on the page from those results, so the outcome is the same with or without the worker. If workers are unavailable, blocked or fail, the same functions run on the page instead. `index.html?noworker=1` forces that path. Split results are cached per paste, so changing the header, key or column types does not re-parse the text. Check page: `_check-review.html` (30,000 rows, with and without the worker; `?n=` changes the row count).
 
