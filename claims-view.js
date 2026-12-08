@@ -48,7 +48,16 @@ return k==='rejected'&&statusKind(raw)==='protocol'?STATUS_EN.rejected:raw;
 function viewCell(col,raw,ds=App.ds,enabled=App.ui?.translateStatus!==false,merge=mergeOn()){
 return isClaimStatus(col,ds)?statusLabel(raw,enabled,merge):raw;
 }
-function presetDefaultEnabled(){try{return localStorage.getItem('icleaner-id-status-default')!=='off'}catch{return true}}
+function presetDefaultId(){try{const id=localStorage.getItem('icleaner-default-preset');if(['ids','inac','cna','all'].includes(id))return id;return localStorage.getItem('icleaner-id-status-default')==='off'?'inac':'ids'}catch{return 'ids'}}
+function headerDefaultEnabled(){try{return localStorage.getItem('icleaner-header-default')==='on'}catch{return false}}
+function syncPresetSettings(){
+const id=presetDefaultId(),preset=PSET.find(p=>p.id===id);
+ddDefaultPreset.setVal(preset?preset.name:'All columns');
+ddDefaultPreset.setItems(PSET.map(p=>({v:p.id,label:p.name,sel:p.id===id})).concat({v:'all',label:'All columns',sel:id==='all'}));
+$('swHeaderDefault').checked=headerDefaultEnabled();
+$('swHeader').disabled=!App.ui;
+$('swHeader').checked=!!App.ui?.exHeader;
+}
 function makeFilterKey(v){return String(v??'').trim().toLowerCase()}
 function hasPendingFilter(){return Boolean(claimStatusColumn(App.ds)&&App.ui.hidePending)}
 function filterTotal(ui=App.ui){return Object.values(ui.filters).filter(v=>v.length).length+Number(ui.changedOnly)+Number(ui.hidePending&&!!claimStatusColumn(App.ds))}
@@ -82,7 +91,7 @@ $('translateToggle').setAttribute('aria-pressed',String(!!status&&App.ui.transla
 $('translateState').textContent=App.ui.translateStatus?'On':'Off';
 $('swTranslate').disabled=!status;
 $('swTranslate').checked=!!status&&App.ui.translateStatus;
-$('swNewPreset').checked=presetDefaultEnabled();
+syncPresetSettings();
 syncProtocolSwitch();
 }
 let draftFilters=null;
@@ -319,7 +328,8 @@ bindSort();
 $('translateToggle').addEventListener('click',toggleTranslation);
 $('swTranslate').addEventListener('change',toggleTranslation);
 $('swProtocol').addEventListener('change',toggleProtocol);
-$('swNewPreset').addEventListener('change',e=>{try{localStorage.setItem('icleaner-id-status-default',e.target.checked?'on':'off')}catch{e.target.checked=presetDefaultEnabled();toast('Could not save the default in this browser','x')}});
+$('swHeaderDefault').addEventListener('change',e=>{try{localStorage.setItem('icleaner-header-default',e.target.checked?'on':'off')}catch{e.target.checked=headerDefaultEnabled();toast('Could not save the default in this browser','x')}});
+$('swHeader').addEventListener('change',e=>{if(!App.ui)return;App.ui.exHeader=e.target.checked;saveUI();renderExport()});
 $('filterColumns').addEventListener('click',e=>{
 const b=e.target.closest('[data-column]');if(!b)return;
 draftFilters.col=b.dataset.column;draftFilters.limit=FILTER_BATCH;$('filterSearch').value='';

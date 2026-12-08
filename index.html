@@ -278,6 +278,10 @@ body.drawer-open .drawer{transform:none}
 .d-title{font:600 15.5px/1.2 var(--f-sans);letter-spacing:-.01em;margin-bottom:14px}
 .d-sub{font:600 10.5px/1 var(--f-sans);letter-spacing:.13em;text-transform:uppercase;color:var(--ink-faint);margin:18px 0 10px}
 .d-hint{font:400 12.5px/1.6 var(--f-sans);color:var(--ink-faint);margin-top:8px}
+.preset-sub{margin-top:0}
+.preset-dd,.preset-dd .dd-btn{width:100%;max-width:none}
+.preset-dd .dd-btn{justify-content:space-between}
+.preset-switch{display:flex;margin-top:16px}
 .d-grid{display:grid;grid-template-columns:1fr;gap:9px 14px}
 .scheck{display:flex;gap:8px;align-items:center;font:500 13px var(--f-sans);color:var(--ink-soft);cursor:pointer;min-width:0;min-height:32px}
 .scheck input{accent-color:var(--accent);width:16px;height:16px;flex:none}
@@ -606,8 +610,14 @@ th .sar{transition:opacity .2s,transform .3s var(--ease)}
 <div class="d-body">
 <section class="d-sec">
 <h3 class="d-title">Copy &amp; claim status</h3>
-<label class="switch"><input type="checkbox" id="swNewPreset" checked><span class="track"></span><span class="swlab">Use ID · Status for new datasets</span></label>
-<p class="d-hint">Sets the initial Copy columns when both fields are present. Existing selections stay unchanged.</p>
+<h4 class="d-sub preset-sub">Default preset for new datasets</h4>
+<div class="dd preset-dd" id="ddDefaultPreset"><button class="dd-btn" type="button" aria-label="Default preset for new datasets"><span class="dd-val">ID · Status</span><span class="dd-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button><div class="dd-pop"></div></div>
+<p class="d-hint">Sets the initial Copy columns. If the preset does not match a report, iCleaner uses the next matching preset or All columns.</p>
+<label class="switch preset-switch"><input type="checkbox" id="swHeaderDefault"><span class="track"></span><span class="swlab">Include header row by default</span></label>
+<p class="d-hint">Off by default. Applies to new datasets only.</p>
+<label class="switch preset-switch"><input type="checkbox" id="swHeader" disabled><span class="track"></span><span class="swlab">Include header row for this dataset</span></label>
+<p class="d-hint">Changes copy and downloads for the open dataset. This is also available in the Columns menu.</p>
+<h4 class="d-sub">Claim status</h4>
 <label class="switch"><input type="checkbox" id="swTranslate" checked disabled><span class="track"></span><span class="swlab">Translate claim status for this dataset</span></label>
 <p class="d-hint">Only recognized claim statuses appear in Arabic in the table and copied or downloaded results. New datasets start with translation on, Pending hidden, and Status sorted A–Z.</p>
 <label class="switch"><input type="checkbox" id="swProtocol" checked disabled><span class="track"></span><span class="swlab">Show Follow ST Protocol as رفض</span></label>
@@ -1268,8 +1278,8 @@ return out;
 const App={datasets:[],ds:null,rows:[],byKey:new Map(),view:[],ui:null,tally:{},changed:new Set(),undo:null,vcols:[],queryMs:0,busy:false};
 function defaultUI(ds){
 const all=ds.columns.map(c=>c.id),status=claimStatusColumn(ds);
-const def=(presetDefaultEnabled()?presetColumns(ds,PSET[0]):null)||presetColumns(ds,PSET[1])||all;
-return{q:'',filters:{},changedOnly:false,hidePending:!!status,translateStatus:true,protocolAsRejected:true,sortKey:status?.id||null,sortDir:1,sorts:status?[{k:status.id,d:1}]:[],fuzzy:true,exHeader:true,filterCols:null,
+const preferred=presetDefaultId(),def=(preferred==='all'?all:presetColumns(ds,PSET.find(p=>p.id===preferred)||PSET[0]))||presetColumns(ds,PSET[1])||all;
+return{q:'',filters:{},changedOnly:false,hidePending:!!status,translateStatus:true,protocolAsRejected:true,sortKey:status?.id||null,sortDir:1,sorts:status?[{k:status.id,d:1}]:[],fuzzy:true,exHeader:headerDefaultEnabled(),filterCols:null,
 exOrder:def.concat(all.filter(k=>!def.includes(k))),exSel:def.slice(),scrollTop:0};
 }
 function normalizeUI(ds,u){
@@ -1281,6 +1291,7 @@ o.exOrder=(o.exOrder||[]).filter(k=>ids.has(k));
 for(const c of ds.columns)if(!o.exOrder.includes(c.id))o.exOrder.push(c.id);
 o.exSel=(o.exSel||[]).filter(k=>ids.has(k));
 if(!o.exSel.length)o.exSel=d.exSel.slice();
+if(!Object.hasOwn(u,'exHeader'))o.exHeader=true;
 o.filters=Object.fromEntries(Object.entries(o.filters||{}).filter(([k,v])=>ids.has(k)&&(Array.isArray(v)?v.length:typeof v==='string'&&v&&v!=='all')).map(([k,v])=>[k,Array.isArray(v)?v:[v]]));
 if(!Object.hasOwn(u,'hidePending')&&o.filters[d.sortKey]?.some(v=>statusKind(v)==='pending'))o.hidePending=false;
 if(!Object.hasOwn(u,'hidePending')&&!o.sortKey)o.sortKey=d.sortKey;
@@ -1914,10 +1925,12 @@ saveUI();renderExport();
 });
 const ddPreset=makeDD($('ddPreset'),id=>{
 if(id==='custom')return;
-if(id==='__hdr'){App.ui.exHeader=!App.ui.exHeader;saveUI();renderExport();return}
+if(id==='__hdr'){App.ui.exHeader=!App.ui.exHeader;saveUI();renderExport();syncPresetSettings();return}
 const p=presets().find(x=>x.id===id);
 if(p){App.ui.exSel=p.cols.slice();App.ui.exOrder=p.cols.concat(App.ui.exOrder.filter(k=>!p.cols.includes(k)));saveUI();renderExport()}
 });
+const ddDefaultPreset=makeDD($('ddDefaultPreset'),id=>{try{localStorage.setItem('icleaner-default-preset',id)}catch{toast('Could not save the default in this browser','x')}syncPresetSettings()});
+ddDefaultPreset.setItems(PSET.map(p=>({v:p.id,label:p.name})).concat({v:'all',label:'All columns'}));
 const ddDl=makeDD($('ddDl'),v=>downloadAs(v));
 ddDl.setItems([{head:'Download'},{v:'tsv',label:'Tab-separated (.tsv)'},{v:'csv',label:'Comma-separated (.csv)'}]);
 
@@ -2011,7 +2024,7 @@ $('dClose').addEventListener('click',closeDrawer);
 
 const gridSearch=$('gridSearch'),gridVis=$('gridVis'),gridFilters=$('gridFilters');
 function renderSettings(){
-$('swNewPreset').checked=presetDefaultEnabled();
+syncPresetSettings();
 $('swTranslate').disabled=!claimStatusColumn(App.ds);
 $('swTranslate').checked=!!claimStatusColumn(App.ds)&&App.ui.translateStatus;
 syncProtocolSwitch();
@@ -2783,13 +2796,26 @@ App.datasets=[];
 const fx=selftestFixtures();
 const sampleSchema={columns:fx.header.map((label,i)=>({label,id:'c'+i}))};
 check('ID · Status selects National ID before Claim ID',presetColumns(sampleSchema,PSET[0])?.join(',')==='c4,c10');
+const oldPreset=localStorage.getItem('icleaner-default-preset'),oldHeader=localStorage.getItem('icleaner-header-default'),oldLegacy=localStorage.getItem('icleaner-id-status-default');
+const presetExpectations={ids:'c4,c10',inac:'c4,c3,c10,c0',cna:'c0,c3,c10',all:fx.header.map((_,i)=>'c'+i).join(',')};
+for(const [id,expected] of Object.entries(presetExpectations)){
+localStorage.setItem('icleaner-default-preset',id);
+localStorage.removeItem('icleaner-header-default');
+const fresh=defaultUI(sampleSchema);
+check('Default preset '+id+' selects the expected columns without a header',fresh.exSel.join(',')===expected&&fresh.exHeader===false);
+}
+localStorage.setItem('icleaner-header-default','on');
+check('The header default can be enabled for new datasets',defaultUI(sampleSchema).exHeader===true);
+if(oldPreset===null)localStorage.removeItem('icleaner-default-preset');else localStorage.setItem('icleaner-default-preset',oldPreset);
+if(oldHeader===null)localStorage.removeItem('icleaner-header-default');else localStorage.setItem('icleaner-header-default',oldHeader);
+if(oldLegacy===null)localStorage.removeItem('icleaner-id-status-default');else localStorage.setItem('icleaner-id-status-default',oldLegacy);
 const variants=[[' Awaiting decision! ','pending'],['Approval granted','approved'],['Please follow the S.T. protocol','protocol'],['Claim denied','rejected'],['Not yet approved','pending'],['Conditionally approved',''],['Under Review','pending'],['Claim is under medical review','pending'],['Approved after review',''],['Denied by insurer','rejected'],['Rejected - missing documents','rejected'],['Refused','rejected'],['Not authorised','rejected'],['Rejected / Denied','rejected'],['Rejected, later approved',''],['مرفوضة','rejected'],['Accepted','approved'],['Has been approved','approved'],['Approved by payer on 12/03/2026','approved'],['Approved, Accepted','approved'],['مقبول','approved'],['Partially approved',''],['Approved / Rejected','']];
 check('Claim status recognizes wording variants but leaves ambiguous values unchanged',variants.every(([text,kind])=>statusKind(text)===kind));
 check('The translation is scoped to the claim status column',viewCell(sampleSchema.columns[10],'Approved',sampleSchema,true)===STATUS_AR.approved&&viewCell(sampleSchema.columns[3],'Approved',sampleSchema,true)==='Approved'&&viewCell(sampleSchema.columns[10],'Approved',sampleSchema,false)==='Approved');
 check('Under Review translates to the exact Pending label and preserves the raw wording when off',viewCell(sampleSchema.columns[10],'Under Review',sampleSchema,true)==='قيد الانتظار'&&viewCell(sampleSchema.columns[10],'Under Review',sampleSchema,false)==='Under Review');
 check('Follow ST Protocol shows as Rejected by default and keeps its own label when that is turned off',viewCell(sampleSchema.columns[10],'Follow ST Protocol',sampleSchema,true,true)===STATUS_AR.rejected&&viewCell(sampleSchema.columns[10],'Follow ST Protocol',sampleSchema,true,false)===STATUS_AR.protocol&&viewCell(sampleSchema.columns[10],'Follow ST Protocol',sampleSchema,false,true)===STATUS_EN.rejected&&viewCell(sampleSchema.columns[10],'Follow ST Protocol',sampleSchema,false,false)==='Follow ST Protocol'&&viewCell(sampleSchema.columns[10],'Denied',sampleSchema,false,true)==='Denied'&&viewCell(sampleSchema.columns[10],'Rejected',sampleSchema,true,false)===STATUS_AR.rejected);
 const migrated=normalizeUI(sampleSchema,{filters:{c10:'pending'},sortKey:'c2',exOrder:['c3','c10'],exSel:['c3','c10']});
-check('Existing status filters, sorting and Copy selections survive the settings upgrade',migrated.filters.c10[0]==='pending'&&!migrated.hidePending&&migrated.sortKey==='c2'&&migrated.sorts.length===1&&migrated.sorts[0].k==='c2'&&migrated.exSel.join(',')==='c3,c10');
+check('Existing status filters, sorting and Copy selections survive the settings upgrade',migrated.filters.c10[0]==='pending'&&!migrated.hidePending&&migrated.sortKey==='c2'&&migrated.sorts.length===1&&migrated.sorts[0].k==='c2'&&migrated.exSel.join(',')==='c3,c10'&&migrated.exHeader===true);
 const withChrome=[fx.header.join('\t'),'Search claims…',...fx.rows.map(r=>r.join('\t'))].join('\n');
 const noChrome=[fx.header.join('\t'),...fx.rows.map(r=>r.join('\t'))].join('\n');
 const comma=[fx.header.join(','),...fx.rows.map(r=>r.join(','))].join('\n');

@@ -17,7 +17,7 @@ Turns a pasted claims report into a table. It detects the delimiter, finds the t
 1. Paste (or drop a text file) on the landing sheet.
 2. Review the import: delimiter, header, column types, key, new/changed rows. The review sheet keeps its title and the Import/Cancel bar fixed and scrolls only the middle, so the buttons stay on screen for any row or column count. The preview shows the first 10 rows with a count of the total. Selected Key checkboxes use the terracotta theme in light and dark mode, and so do the Settings and Filters checkboxes. Sheet and dropdown heights fall back to the small viewport unit (`svh`) where supported, so on phones they never extend under the browser toolbar. Nested scrollers — the data table, the review preview and the dropdown sheets — use `overscroll-behavior:contain` so scrolling them to the end does not pull the page behind them.
    The data table scrolls horizontally when the visible columns are wider than the screen. A soft gradient fades the edge where more columns continue, and only on that side, so a wide table reads as "scroll for more" instead of a column chopped at the border. The fade turns off at each end. Check page: `_check-edge.html`.
-3. Copy from the Copy bar at the top of the library. It sticks on desktop. Tap a column chip to include it, drag to reorder; the numbers show the copy order. The Columns menu holds presets and the header-row toggle. The download icon gives `.tsv` or `.csv`.
+3. Copy from the Copy bar at the top of the library. It sticks on desktop. Tap a column chip to include it, drag to reorder; the numbers show the copy order. The Columns menu holds presets and the header-row toggle. Settings groups all four default-preset choices with the new-dataset and current-dataset header switches. New datasets omit the header by default. The download icon gives `.tsv` or `.csv`.
 
 Dropdowns are custom and placed against the viewport, opening upward when there is no room below. They show as bottom sheets on phones. The header’s Theme dropdown is icon-only: a monitor for System, a sun for Light and a moon for Dark. The button shows the icon of the current mode, a sliding marker shows the selection, and System follows your device’s appearance setting. It opens as a small anchored menu on phones too.
 
@@ -35,11 +35,15 @@ Filter value rows are a fixed 45px tall with explicit line heights on the label 
 
 **Show Follow ST Protocol as رفض** (Settings → Copy & claim status) is on by default, for new and existing datasets. While it is on, Follow ST Protocol results read رفض in the table, cards, row detail, search, the import preview, copy and downloads, take the Rejected colour and sort with Rejected. Turn it off to get يتم اتباع البروتوكول back. It applies to every Copy preset, is saved per dataset as `protocolAsRejected`, does not depend on translation, and is reset by Restore translation. With translation off, those rows read Rejected and every other status keeps its source wording. Stored rows keep the source wording, and the Filters panel still lists the two source values separately with the original wording underneath. Check page: `_check-protocol.html`.
 
-**Restore defaults** restores translation, sorting and filters separately or together without deleting any rows. **Clear all data** opens an in-app confirmation before deleting local datasets. Settings contains the new-dataset preset preference, translation and the Follow ST Protocol switch for the active dataset, and optional filter shortcuts.
+**Restore defaults** restores translation, sorting and filters separately or together without deleting any rows. **Clear all data** opens an in-app confirmation before deleting local datasets. Settings contains the new-dataset preset and header preferences, the current-dataset header switch, translation and the Follow ST Protocol switch for the active dataset, and optional filter shortcuts.
 
 ## Sample data
 
 The built-in sample and the self-test fixtures are fictional. Names, IDs and phone numbers are generated placeholders. Self-test: `index.html?selftest=1`.
+
+## Verification
+
+All 27 built-in checks passed, including all four default presets, no-header defaults, optional headers, and preservation of existing dataset settings. Nine additional browser checks passed for Settings/Columns synchronization, preset selection, and exported header behavior. Desktop and mobile landing pages and the Settings drawer were visually verified. No public deployment was performed.
 
 ## Export presets
 
@@ -52,11 +56,13 @@ Columns are matched by header label.
 | Claim ID · Name · Approval | Claim ID, Patient, Status |
 | All columns | every column |
 
-Presets that need missing headers are hidden. If ID · Status does not match or is turned off in Settings, new datasets use the former default preset when it matches, or all columns otherwise. The setting does not change saved Copy selections.
+Presets that need missing headers are hidden in the Columns menu. Settings → Copy & claim status → Default preset for new datasets offers all four presets in one dropdown. If the chosen preset does not match a new report, iCleaner uses ID · Name · Approval · Claim ID when it matches, or All columns otherwise. The setting does not change saved Copy selections.
+
+New datasets omit the header from copy and downloads by default. **Include header row by default** changes that behavior for future datasets only. **Include header row for this dataset** changes the open dataset and stays synchronized with the existing Columns → Include header row option. Existing saved datasets retain their header preference, including datasets saved before this setting was added.
 
 ## Storage
 
-Datasets, raw rows, and per-dataset view settings are stored in the browser's existing `icleaner` IndexedDB database. The theme and new-dataset preset preference are in `localStorage` under `icleaner-theme` and `icleaner-id-status-default`; the Reduce motion setting is under `icleaner-motion`. Browser storage is scoped to the original site origin; copying the project does not move saved records between origins.
+Datasets, raw rows, and per-dataset view settings are stored in the browser's existing `icleaner` IndexedDB database. The theme, new-dataset preset, new-dataset header default, and Reduce motion setting are in `localStorage` under `icleaner-theme`, `icleaner-default-preset`, `icleaner-header-default`, and `icleaner-motion`. The legacy `icleaner-id-status-default` preference is read as a fallback when no new preset preference exists. Browser storage is scoped to the original site origin; copying the project does not move saved records between origins.
 
 ## Network and install
 
