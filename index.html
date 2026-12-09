@@ -10,15 +10,16 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3' y='4' width='18' height='4' rx='2' fill='%23E8876A'/%3E%3Crect x='3' y='10' width='13' height='4' rx='2' fill='%23F4B98F'/%3E%3Crect x='3' y='16' width='8' height='4' rx='2' fill='%23B7A6DA'/%3E%3C/svg%3E">
 <meta name="description" content="Turns a pasted claims report into a clean table.">
 <meta name="format-detection" content="telephone=no">
-<link rel="preload" href="fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin fetchpriority="high">
 <link rel="preload" href="fonts/spline-sans-mono.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
 <link rel="preload" href="claims-view.js" as="script" fetchpriority="low">
 <style>
 :root{
---f-sans:'Instrument Sans','IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',sans-serif;
+--f-sans:'Instrument Sans','Instrument Sans Fallback','IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',sans-serif;
 --f-mono:'Spline Sans Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;
 --rowh:52px;--cardh:104px;--safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);
 }
+@font-face{font-family:'Instrument Sans Fallback';src:local('Arial'),local('Helvetica Neue'),local('Segoe UI');ascent-override:96%;descent-override:24%;line-gap-override:0%;size-adjust:100.5%}
 @font-face{font-family:'Instrument Sans';src:url(fonts/instrument-sans.woff2) format('woff2');font-weight:400 700;font-display:swap}
 @font-face{font-family:'Spline Sans Mono';src:url(fonts/spline-sans-mono.woff2) format('woff2');font-weight:300 700;font-display:swap}
 @font-face{font-family:'IBM Plex Sans Arabic';src:url(fonts/plex-arabic-400.woff2) format('woff2');font-weight:400;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFC}
@@ -36,7 +37,7 @@ input,textarea,select{caret-color:var(--accent);font-family:inherit}
 mark{background:var(--honey);color:var(--ink);border-radius:3px;padding:0 1px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .dash{color:var(--ink-faint)}
 
-.top{position:sticky;top:0;z-index:90;display:flex;flex-wrap:wrap;row-gap:8px;align-items:center;gap:10px;min-height:58px;padding:10px clamp(14px,4vw,32px);padding-top:calc(10px + var(--safe-t));border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--paper) 86%,transparent);backdrop-filter:blur(12px) saturate(1.1);-webkit-backdrop-filter:blur(12px) saturate(1.1)}
+.top{position:sticky;top:0;z-index:90;display:flex;flex-wrap:wrap;row-gap:8px;align-items:center;gap:10px;min-height:58px;contain:layout style;padding:10px clamp(14px,4vw,32px);padding-top:calc(10px + var(--safe-t));border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--paper) 86%,transparent);backdrop-filter:blur(12px) saturate(1.1);-webkit-backdrop-filter:blur(12px) saturate(1.1)}
 .brand{display:flex;align-items:center;gap:11px}
 .mark{width:21px;height:21px;flex:none;color:var(--accent)}
 .logo{font:650 19px/1 var(--f-sans);letter-spacing:-.03em}
@@ -93,7 +94,7 @@ input[type=checkbox]:not(.switch input):checked::after{opacity:1}
 .top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--spectrum);opacity:.55}
 .sheet::before{content:"";position:absolute;left:24px;right:24px;top:-1px;height:1px;background:var(--spectrum);opacity:.8}
 .hero .sub{font:400 15px/1.75 var(--f-sans);color:var(--ink-soft);max-width:58ch;margin-bottom:26px}
-.sheet{position:relative;background:var(--sheet);border:1px solid var(--line);border-radius:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,var(--sheen-a)),0 24px 48px -32px rgba(var(--shadow-rgb),.28);transition:border-color .2s,box-shadow .2s,background-color .25s}
+.sheet{position:relative;contain:layout style;background:var(--sheet);border:1px solid var(--line);border-radius:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,var(--sheen-a)),0 24px 48px -32px rgba(var(--shadow-rgb),.28);transition:border-color .2s,box-shadow .2s,background-color .25s}
 .sheet:focus-within{border-color:var(--border-focus);box-shadow:inset 0 1px 0 rgba(255,255,255,var(--sheen-a)),0 0 0 4px var(--accent-ring),0 24px 48px -32px rgba(var(--shadow-rgb),.28)}
 .sheet.drag{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-ring)}
 .sheet.drag::after{content:"Release to load the file";position:absolute;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--sheet) 90%,transparent);border-radius:inherit;font:500 13px var(--f-sans);color:var(--accent-deep);text-align:center;padding:0 20px}
@@ -517,7 +518,8 @@ th .sar{transition:opacity .2s,transform .3s var(--ease)}
 </style>
 <link rel="stylesheet" href="claims-view.css">
 <link rel="stylesheet" href="theme-terracotta.css">
-<link rel="stylesheet" href="polish.css">
+<link rel="stylesheet" href="polish.css" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="polish.css"></noscript>
 </head>
 <body>
 
@@ -2149,8 +2151,12 @@ return{empty:false,delim:p.delim,delimLabel:(DELIMS.find(d=>d.d===p.delim)||{lab
 return null;
 }
 let RV=null;
-let SPLIT={text:null,recs:{},sn:null},splitWorker=null,splitSeq=0,rvPending=false;
-const splitJobs=new Map(),HEAVY=120000;
+let SPLIT={text:null,recs:{},sn:null},splitWorker=null,splitWorkerMode='',splitSeq=0,rvPending=false;
+const splitJobs=new Map(),HEAVY=24000;
+function yieldMain(){
+if(typeof scheduler!=='undefined'&&typeof scheduler.yield==='function')return scheduler.yield();
+return new Promise(r=>setTimeout(r,0));
+}
 function splitCache(text){if(SPLIT.text!==text)SPLIT={text,recs:{},sn:null};return SPLIT}
 function recsFor(text,d){const c=splitCache(text);return c.recs[d]||(c.recs[d]=splitRecords(text,d))}
 function sniffFor(text){
@@ -2158,18 +2164,56 @@ const c=splitCache(text);
 if(!c.sn){const k={};c.sn=sniff(text,k);if(k.recs&&!c.recs[k.d])c.recs[k.d]=k.recs}
 return c.sn;
 }
+function bindSplitWorker(w,mode){
+w.onmessage=e=>{const d=e.data;const j=d&&splitJobs.get(d.id);if(j)j(d.err?null:d)};
+w.onerror=w.onmessageerror=()=>{
+try{w.terminate()}catch(e){}
+splitWorker=null;
+const jobs=[...splitJobs.values()];
+if(mode==='file'){
+splitWorkerMode='blob';
+const bw=getSplitWorker();
+if(!bw)jobs.forEach(j=>j(null));
+else jobs.forEach(j=>j(null));
+return;
+}
+splitWorker=false;
+splitWorkerMode='main';
+jobs.forEach(j=>j(null));
+};
+splitWorker=w;
+splitWorkerMode=mode;
+return w;
+}
 function getSplitWorker(){
 if(splitWorker!==null)return splitWorker;
-splitWorker=false;
-if(/[?&]noworker=1/.test(location.search))return false;
+if(/[?&]noworker=1/.test(location.search)||typeof Worker==='undefined'){splitWorker=false;splitWorkerMode='main';return false}
+if(splitWorkerMode!=='blob'&&location.protocol!=='file:'){
+try{return bindSplitWorker(new Worker('worker.js'),'file')}catch(e){}
+}
 try{
-const src='const DELIMS='+JSON.stringify(DELIMS)+';'+[modal,splitRecords,sniff].join(';')+';onmessage=e=>{const{id,text,delims,sn}=e.data,recs={},k={};const s=sn?sniff(text,k):null;if(k.recs)recs[k.d]=k.recs;for(const d of delims)if(!recs[d])recs[d]=splitRecords(text,d);postMessage({id,sn:s,recs})}';
-const w=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));
-w.onmessage=e=>{const j=splitJobs.get(e.data.id);if(j)j(e.data)};
-w.onerror=w.onmessageerror=()=>{splitWorker=false;[...splitJobs.values()].forEach(j=>j(null))};
-splitWorker=w;
-}catch(e){splitWorker=false}
+const src='const DELIMS='+JSON.stringify(DELIMS)+';'+[modal,splitRecords,sniff].join(';')+';onmessage=e=>{const d=e.data||{};try{const recs={},k={};const s=d.sn?sniff(d.text,k):null;if(k.recs)recs[k.d]=k.recs;for(const dl of (d.delims||[]))if(!recs[dl])recs[dl]=splitRecords(d.text,dl);postMessage({id:d.id,sn:s,recs})}catch(err){postMessage({id:d.id,err:true})}}';
+const u=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
+const w=new Worker(u);
+setTimeout(()=>URL.revokeObjectURL(u),1000);
+return bindSplitWorker(w,'blob');
+}catch(e){splitWorker=false;splitWorkerMode='main'}
 return splitWorker;
+}
+async function prepSplitFallback(text,need,wantSniff){
+const c=splitCache(text);
+if(wantSniff&&!c.sn){
+await yieldMain();
+const k={};
+c.sn=sniff(text,k);
+if(k.recs&&!c.recs[k.d])c.recs[k.d]=k.recs;
+}
+for(const d of need){
+if(!c.recs[d]){
+await yieldMain();
+c.recs[d]=splitRecords(text,d);
+}
+}
 }
 function prepSplit(text,extra){
 if(!text||text.length<HEAVY)return null;
@@ -2177,14 +2221,20 @@ const c=splitCache(text);
 const need=[...new Set(App.datasets.map(d=>d.profile&&d.profile.delim).concat(extra||[]))].filter(d=>d&&!c.recs[d]);
 if(c.sn&&!need.length)return null;
 const w=getSplitWorker();
-if(!w)return null;
+if(!w)return prepSplitFallback(text,need,!c.sn);
 return new Promise(res=>{
 const id=++splitSeq;
 const done=m=>{
 if(!splitJobs.delete(id))return;
 clearTimeout(t);
-if(m){const k=splitCache(text);if(m.sn&&!k.sn)k.sn=m.sn;for(const d in m.recs)if(!k.recs[d])k.recs[d]=m.recs[d]}
+if(m){
+const k=splitCache(text);
+if(m.sn&&!k.sn)k.sn=m.sn;
+for(const d in m.recs)if(!k.recs[d])k.recs[d]=m.recs[d];
 res();
+}else{
+prepSplitFallback(text,need,!c.sn).then(res);
+}
 };
 const t=setTimeout(()=>done(null),30000+text.length/50);
 splitJobs.set(id,done);
@@ -2296,9 +2346,9 @@ function sigOf(cols){return cols.map(c=>c.label.toLowerCase()+':'+c.type).join('
 function openReview(text,presetTarget,forceNew){
 if(rvPending)return;
 const p=prepSplit(text);
-if(!p){startReview(text,presetTarget,forceNew);return}
+if(!p){yieldMain().then(()=>startReview(text,presetTarget,forceNew));return}
 setBusy(true);
-p.then(()=>{setBusy(false);startReview(text,presetTarget,forceNew)});
+p.then(()=>yieldMain()).then(()=>{setBusy(false);startReview(text,presetTarget,forceNew)});
 }
 function startReview(text,presetTarget,forceNew){
 const a=analyze(text,null,null);

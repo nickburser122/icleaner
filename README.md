@@ -5,6 +5,7 @@ Turns a pasted claims report into a table. It detects the delimiter, finds the t
 ## Entry
 
 - `index.html` — the app and import workflow.
+- `worker.js` — dedicated Web Worker for off-thread record splitting and delimiter sniffing, with automatic inline-blob and main-thread yielding fallbacks.
 - `claims-view.js` and `claims-view.css` — claim-status translation, presets and view controls.
 - `theme-terracotta.css` — the terracotta theme, loaded last. This is the only palette: light and dark tokens and the Filters panel layout live here. The old green palette has been removed from `index.html`. The favicon uses the logo colours (coral, apricot, lilac).
 - `polish.css` — the motion and finish layer, loaded after the theme. It only adds animations, transitions and press/hover feedback; it changes no layout, colour token or size. Remove its `<link>` in `index.html` to turn the whole layer off.
@@ -74,11 +75,13 @@ The landing heading is the Largest Contentful Paint element. Three things keep i
 
 - The app script no longer runs before the first paint. It sits in the page as inert text (`<script type="text/plain" id="appSrc">`) and a small loader at the end of `index.html` loads `claims-view.js` and then runs the app right after the first frame. The order of the two scripts is unchanged. If the tab is opened in the background the app starts immediately.
 - The heading slides in without a fade, so it is fully opaque in the first frame. The other hero elements still fade and rise.
-- Only the heading font is preloaded at high priority. The monospace font and `claims-view.js` are preloaded at low priority so they do not compete with the stylesheets.
+- Only the heading font is preloaded at `fetchpriority="high"`. The monospace font and `claims-view.js` are preloaded at low priority so they do not compete with the stylesheets.
+- `polish.css` loads asynchronously (`media="print"` switching to `all` on load, with `<noscript>` fallback) so non-essential animations never block first paint.
+- Metric-matched `@font-face` fallback (`Instrument Sans Fallback`) and CSS containment (`contain: layout style`) on `.top` and `.sheet` prevent layout shifts during font swap and interaction.
 
 Not measured with Lighthouse in this project; re-run it on the published URL to confirm the number.
 
-Pastes of 120,000 characters or more are split and delimiter-sniffed in a Web Worker built from the page's own functions (no extra file, no network). The rest of the analysis runs on the page from those results, so the outcome is the same with or without the worker. If workers are unavailable, blocked or fail, the same functions run on the page instead. `index.html?noworker=1` forces that path. Split results are cached per paste, so changing the header, key or column types does not re-parse the text. Check page: `_check-review.html` (30,000 rows, with and without the worker; `?n=` changes the row count).
+Pastes of 24,000 characters or more are split and delimiter-sniffed in `worker.js` (dedicated Web Worker). If the external worker cannot start (for example under `file://` or strict CSP), it falls back to an inline Blob worker, and if workers are unavailable, blocked, fail, or `?noworker=1` is set, it falls back to a yielding main-thread path (`scheduler.yield` / `setTimeout(0)`) so interactions stay responsive. `openReview` also yields before heavy analysis to keep INP low. Split results are cached per paste, so changing the header, key or column types does not re-parse the text.
 
 The table renders only the rows in view and pads the rest with spacer rows, so row height is the coordinate system for scrolling. Row height is defined once in CSS (`--rowh` for table rows, `--cardh` for phone cards) and `ROW_H` / `CARD_H` read it from there, so the two can no longer disagree. They are re-read on load, on resize and after fonts load. This matters because a mismatch makes every row drift a few pixels and the error compounds into visible jumping while scrolling, and can put the last rows out of reach. Check page: `_check-scroll.html` (1,200 rows; reports row height versus measured pitch and the drift after scrolling five rows back).
 
