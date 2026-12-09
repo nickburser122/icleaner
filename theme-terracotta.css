@@ -21,7 +21,7 @@
 --p-neutral-c:var(--ink-soft);--p-neutral-b:var(--line);--p-neutral-bg:#F8F2EC;
 --wash-a:#FBE7DA;--wash-b:#F3E6EE;--wash-c:#E9F0E0;
 --spectrum:linear-gradient(90deg,#F6C9A8,#EBA68D,#E0B4C6,#C5B9E0,#B9D3B8);
---r-sm:12px;--r-md:16px;--r-lg:22px;--r-xl:28px;
+--r-md:16px;--r-lg:22px;--r-xl:28px;
 --rowh:56px;--cardh:108px;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){

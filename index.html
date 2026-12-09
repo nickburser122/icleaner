@@ -77,6 +77,9 @@ mark{background:var(--honey);color:var(--ink);border-radius:3px;padding:0 1px;bo
 .icon-btn{width:44px;height:44px;border-radius:11px;border:1px solid var(--line);background:var(--sheet);color:var(--ink-soft);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:border-color .15s,color .15s,background-color .15s,transform .15s;flex:none}
 .icon-btn:hover{border-color:var(--border-hover);color:var(--ink);transform:translateY(-1px)}
 .icon-btn:active{transform:none}
+.btn.lite{height:44px;min-height:44px;padding:0 14px;gap:6px;border-radius:999px;font-size:11px;font-weight:650;letter-spacing:.1em;text-transform:uppercase;text-decoration:none}
+.btn.lite svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s var(--ease)}
+.btn.lite:hover svg{transform:translate(1.5px,-1.5px)}
 .eyebrow{font:600 11px/1 var(--f-sans);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint);display:flex;align-items:center;gap:10px}
 .eyebrow::before{content:"";width:18px;height:2px;border-radius:2px;background:var(--spectrum)}
 .steps{list-style:none;display:flex;gap:6px;align-items:center;font:500 12px/1 var(--f-sans);color:var(--ink-faint)}
@@ -250,8 +253,6 @@ td.empty,.rc-empty{padding:54px 20px;text-align:center;height:auto;white-space:n
 .dock-act .btn.primary{flex:1;min-width:150px}
 .ex-note{font:500 12px var(--f-mono);color:var(--ink-faint);white-space:nowrap;font-variant-numeric:tabular-nums;display:none}
 .dd-icon{width:46px;height:46px;padding:0;justify-content:center;color:var(--ink-soft)}
-.dock.ping .btn.primary{animation:ping 1.4s cubic-bezier(.2,.7,.2,1) 1}
-@keyframes ping{0%{box-shadow:0 0 0 0 var(--accent-ring)}40%{box-shadow:0 0 0 8px var(--accent-ring)}100%{box-shadow:0 0 0 0 transparent}}
 .pills{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
 .cpill{position:relative;display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 11px 0 8px;border-radius:999px;border:1px solid var(--line);background:var(--sheet2);font:500 12.5px var(--f-sans);color:var(--ink-faint);cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:pan-y;transition:border-color .15s,color .15s,background-color .15s,opacity .15s,transform .15s}
 .cpill .ix{display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;border:1.5px solid var(--border-hover);font:600 10px/1 var(--f-mono);color:transparent;transition:.15s;flex:none}
@@ -388,6 +389,7 @@ body.drawer-open .drawer{transform:none}
 .btn{padding:11px 18px;min-height:40px}
 .btn.sm{padding:8px 13px;min-height:34px}
 .icon-btn{width:38px;height:38px}
+.btn.lite{height:38px;min-height:38px;padding:0 12px}
 .lbl{display:inline}
 .hero{padding:clamp(30px,8vh,96px) 24px 70px}
 .hero h1{font-size:clamp(40px,6vw,64px);margin:22px 0 14px}
@@ -542,6 +544,7 @@ th .sar{transition:opacity .2s,transform .3s var(--ease)}
 <div class="dd-pop" id="themeMenu" role="menu" aria-label="Theme" inert></div>
 </div>
 <button class="icon-btn" id="btnSettings" aria-label="Settings"><span id="setIco"></span></button>
+<a class="btn quiet sm lite" href="https://icleaner-lite.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="Open iCleaner Lite in a new tab">Lite<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M4 10 10 4M5.5 4H10v4.5"/></svg></a>
 </div>
 </header>
 
