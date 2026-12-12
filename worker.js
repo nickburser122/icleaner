@@ -3,7 +3,16 @@ function modal(a){const m=new Map();let bv=0,bc=0;for(const x of a){const n=(m.g
 function splitRecords(text,d){
 const s=String(text||'');
 if(d==='ws')return s.split(/\r?\n/).map(l=>l.replace(/\u00A0/g,' ').trim()).filter(Boolean).map(l=>l.split(/ {2,}/).map(x=>x.trim()));
-const out=[];let row=[],cur='',q=false;
+const out=[];
+if(!s.includes('"')&&!s.includes('\r')&&!s.includes('\u00a0')){
+for(const line of s.split('\n')){
+const fields=line.split(d);let nonempty=false;
+for(let j=0;j<fields.length;j++){fields[j]=fields[j].trim();if(fields[j])nonempty=true}
+if(nonempty)out.push(fields);
+}
+return out;
+}
+let row=[],cur='',q=false;
 for(let i=0;i<s.length;i++){
 const ch=s[i];
 if(q){if(ch==='"'){if(s[i+1]==='"'){cur+='"';i++}else q=false}else cur+=ch;continue}
@@ -19,6 +28,7 @@ return out.map(r=>r.map(x=>x.replace(/\u00A0/g,' ').trim())).filter(r=>r.some(x=
 function sniff(text,keep){
 let best=null;
 for(const c of DELIMS){
+if(c.d==='ws'?!/[ \u00a0]{2}/.test(text):!text.includes(c.d))continue;
 const recs=splitRecords(text,c.d);
 if(recs.length<2)continue;
 const counts=recs.map(r=>r.length);

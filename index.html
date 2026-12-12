@@ -13,6 +13,8 @@
 <link rel="preload" href="fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin fetchpriority="high">
 <link rel="preload" href="fonts/spline-sans-mono.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
 <link rel="preload" href="claims-view.js" as="script" fetchpriority="low">
+<link rel="preload" href="theme-terracotta.css" as="style">
+<link rel="preload" href="claims-view.css" as="style">
 <style>
 :root{
 --f-sans:'Instrument Sans','Instrument Sans Fallback','IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',sans-serif;
@@ -20,8 +22,8 @@
 --rowh:52px;--cardh:104px;--safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);
 }
 @font-face{font-family:'Instrument Sans Fallback';src:local('Arial'),local('Helvetica Neue'),local('Segoe UI');ascent-override:96%;descent-override:24%;line-gap-override:0%;size-adjust:100.5%}
-@font-face{font-family:'Instrument Sans';src:url(fonts/instrument-sans.woff2) format('woff2');font-weight:400 700;font-display:swap}
-@font-face{font-family:'Spline Sans Mono';src:url(fonts/spline-sans-mono.woff2) format('woff2');font-weight:300 700;font-display:swap}
+@font-face{font-family:'Instrument Sans';src:url(fonts/instrument-sans.woff2) format('woff2');font-weight:400 700;font-display:optional}
+@font-face{font-family:'Spline Sans Mono';src:url(fonts/spline-sans-mono.woff2) format('woff2');font-weight:300 700;font-display:optional}
 @font-face{font-family:'IBM Plex Sans Arabic';src:url(fonts/plex-arabic-400.woff2) format('woff2');font-weight:400;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFC}
 @font-face{font-family:'IBM Plex Sans Arabic';src:url(fonts/plex-arabic-500.woff2) format('woff2');font-weight:500;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFC}
 @font-face{font-family:'IBM Plex Sans Arabic';src:url(fonts/plex-arabic-600.woff2) format('woff2');font-weight:600;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFC}
@@ -551,20 +553,20 @@ th .sar{transition:opacity .2s,transform .3s var(--ease)}
 <main>
 <section class="hero" id="stageA">
 <ol class="steps" aria-label="Steps"><li class="on"><b>1</b>Paste</li><li><b>2</b>Review</li><li><b>3</b>Copy</li></ol>
-<h1>Paste a claims report</h1>
+<h1>Paste a claims report<img class="papers" src="papers.svg" alt="" width="220" height="178"></h1>
 <p class="sub">Paste a report, check what will be imported, then copy the columns you need.</p>
 <div class="sheet" id="aSheet">
-<div class="sh-head"><span class="sh-tag">Raw paste</span><span class="sh-count" id="aCount"><span class="d"></span><span id="aCountTxt">0 lines</span></span></div>
+<div class="sh-head"><span class="sh-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="8" height="5" rx="2"/><path d="M8 5H6q-2 0-2 2v12q0 2 2 2h12q2 0 2-2V7q0-2-2-2h-2M9 12h6m-6 4h4"/></svg>Raw paste</span><span class="sh-count" id="aCount"><span class="d"></span><span id="aCountTxt">0 lines</span></span></div>
 <textarea id="aTa" aria-label="Report text" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" placeholder="Paste the table here — tabs, commas, semicolons or aligned columns…"></textarea>
 <div class="sh-foot">
 <span class="sh-hint">Nothing is imported until you approve it</span>
 <div class="sh-actions">
-<button class="btn quiet" id="aSample">Try a sample</button>
-<button class="btn primary" id="aReview" disabled>Review import</button>
+<button class="btn quiet" id="aSample"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8m-6 0v7L4 19q-1 2 2 2h12q3 0 2-2l-6-9V3M8 14h8"/></svg>Try a sample</button>
+<button class="btn primary" id="aReview" disabled>Review import<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
 </div>
 </div>
 </div>
-<p class="trust">Stored in this browser only. Nothing is uploaded.</p>
+<p class="trust"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5zM9 12l2 2 4-5"/></svg>Stored in this browser only. Nothing is uploaded.</p>
 <noscript><p class="trust">iCleaner needs JavaScript to run.</p></noscript>
 </section>
 
@@ -974,7 +976,16 @@ const DELIMS=[{d:'\t',label:'Tab'},{d:',',label:'Comma'},{d:';',label:'Semicolon
 function splitRecords(text,d){
 const s=String(text||'');
 if(d==='ws')return s.split(/\r?\n/).map(l=>l.replace(/\u00A0/g,' ').trim()).filter(Boolean).map(l=>l.split(/ {2,}/).map(x=>x.trim()));
-const out=[];let row=[],cur='',q=false;
+const out=[];
+if(!s.includes('"')&&!s.includes('\r')&&!s.includes('\u00a0')){
+for(const line of s.split('\n')){
+const fields=line.split(d);let nonempty=false;
+for(let j=0;j<fields.length;j++){fields[j]=fields[j].trim();if(fields[j])nonempty=true}
+if(nonempty)out.push(fields);
+}
+return out;
+}
+let row=[],cur='',q=false;
 for(let i=0;i<s.length;i++){
 const ch=s[i];
 if(q){if(ch==='"'){if(s[i+1]==='"'){cur+='"';i++}else q=false}else cur+=ch;continue}
@@ -990,6 +1001,7 @@ return out.map(r=>r.map(x=>x.replace(/\u00A0/g,' ').trim())).filter(r=>r.some(x=
 function sniff(text,keep){
 let best=null;
 for(const c of DELIMS){
+if(c.d==='ws'?!/[ \u00a0]{2}/.test(text):!text.includes(c.d))continue;
 const recs=splitRecords(text,c.d);
 if(recs.length<2)continue;
 const counts=recs.map(r=>r.length);
@@ -2689,7 +2701,7 @@ renderDatasetDD();
 }
 
 const aTa=$('aTa'),aSheet=$('aSheet'),aCount=$('aCount'),aCountTxt=$('aCountTxt'),aReview=$('aReview');
-function lineCount(s){return String(s||'').split(/\r?\n/).filter(l=>l.trim()).length}
+function lineCount(s){const lines=/\S[^\n]*/g;let n=0;while(lines.test(s||''))n++;return n}
 function detectA(){
 const n=lineCount(aTa.value);
 aCount.classList.toggle('ok',n>1);
@@ -2697,7 +2709,7 @@ aCountTxt.textContent=n===1?'1 line':nf(n)+' lines';
 aReview.disabled=n<2;
 }
 let dA=null;
-aTa.addEventListener('input',()=>{clearTimeout(dA);dA=setTimeout(detectA,120)});
+aTa.addEventListener('input',()=>{clearTimeout(dA);dA=setTimeout(detectA,45)});
 aTa.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='a'){e.preventDefault();aTa.select()}});
 aReview.addEventListener('click',()=>openReview(aTa.value));
 $('aSample').addEventListener('click',()=>{aTa.value=SAMPLE;detectA();openReview(SAMPLE)});
