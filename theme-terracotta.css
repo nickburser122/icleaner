@@ -162,6 +162,34 @@ body::before{background:radial-gradient(62% 76% at 10% 12%,var(--wash-a),transpa
 .trust svg{vertical-align:-4px;margin-right:6px;color:var(--p-teal-c)}
 @media(max-width:759px){.hero textarea{min-height:205px;font-size:16px}.hero textarea::placeholder{font-size:13px}.sh-actions .btn{padding-inline:8px;font-size:13px}.steps{gap:14px}.steps li+li::before{width:8px;left:-12px}.hero .trust{font-size:12px}}
 @media(max-width:370px){.sh-actions svg{display:none}.steps li{padding-inline:6px}.steps{gap:10px}.steps li+li::before{display:none}}
+button.btn,button.icon-btn,button.dd-btn,button.cpill{appearance:none;vertical-align:middle;align-items:center}
+button.btn{line-height:1.2;text-align:center;text-wrap:balance}
+button.icon-btn{padding:0;line-height:1}
+.btn>svg,.icon-btn>svg,.dd-chev,.btn>.view-state{flex-shrink:0}
+.steps li,.sh-tag,.view-state,.sh-count{line-height:1.2}
+.steps li+li::before{top:calc(50% - .5px)}
+.sh-count,.view-state,.steps b{font-variant-numeric:tabular-nums}
+.sh-head{gap:8px;flex-wrap:wrap}
+.sh-hint,.hero .trust{line-height:1.45;text-wrap:pretty}
+.hero .trust svg{vertical-align:middle;position:relative;bottom:1px}
+.sh-actions{align-items:stretch;max-width:100%}
+.sh-actions .btn{min-width:0;line-height:1.25;padding-block:10px}
+.sh-actions #aSample{padding-inline-start:15px}
+.sh-actions #aReview{padding-inline-end:15px}
+@media(max-width:759.98px){
+.sh-actions .btn{gap:clamp(5px,1.7vw,8px);padding-inline:6px}
+.sh-actions #aSample,.sh-actions #aReview{padding-inline:6px}
+.hero .trust{text-wrap:balance}
+.view-actions>.btn{flex-shrink:0}
+}
+@media(max-width:359.98px){
+.steps{gap:6px}.steps li{gap:4px;padding-inline:5px 7px}
+.hero .sh-head,.hero .sh-foot,.hero textarea{padding-inline:12px}
+.sh-actions{gap:6px}
+.sort-rules .sort-rule{column-gap:6px}
+}
+@media(min-width:760px) and (max-width:820px){.hero .papers{width:clamp(172px,calc(50vw - 208px),201px)}}
+@media(pointer:coarse){.sh-actions .btn{min-height:46px}.top .icon-btn{min-width:44px;min-height:44px}}
 .stage-lib .lib-title{letter-spacing:-.045em}.stage-lib .dock,.modal .card,.drawer,.dd .dd-pop{box-shadow:var(--sheen),var(--elev-2)}
 .stage-lib .searchbar,.stage-lib .tablewrap,.drawer .d-sec{box-shadow:var(--sheen),var(--elev-1)}
 .stage-lib .chip,.stage-lib .dd-btn,.stage-lib .btn.sm{border-radius:13px}

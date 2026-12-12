@@ -84,7 +84,7 @@ The landing heading is the Largest Contentful Paint element. Three things keep i
 - The app script no longer runs before the first paint. It sits in the page as inert text (`<script type="text/plain" id="appSrc">`) and a small loader at the end of `index.html` loads `claims-view.js` and then runs the app right after the first frame. The order of the two scripts is unchanged. If the tab is opened in the background the app starts immediately.
 - The heading slides in without a fade, so it is fully opaque in the first frame. The other hero elements still fade and rise.
 - Only the heading font is preloaded at `fetchpriority="high"`. The monospace font and `claims-view.js` are preloaded at low priority so they do not compete with the stylesheets.
-- `polish.css` loads asynchronously (`media="print"` switching to `all` on load, with `<noscript>` fallback) so non-essential animations never block first paint.
+- `polish.css` loads with the theme to avoid starting the illustration animation after first paint. The artwork gently lifts and tilts on fine-pointer hover, unless reduced motion is enabled. `theme-terracotta.css` refines button alignment, small-screen spacing and touch targets. Visual checks across devices remain pending.
 - Metric-matched `@font-face` fallback (`Instrument Sans Fallback`) and CSS containment (`contain: layout style`) on `.top` and `.sheet` prevent layout shifts during font swap and interaction.
 
 Not measured with Lighthouse in this project; re-run it on the published URL to confirm the number.
