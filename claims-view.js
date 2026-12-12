@@ -77,6 +77,19 @@ if(part==='all'){clearTimeout(sT);App.ui.q='';qInput.value='';qClear.classList.r
 refreshClaimView();
 }
 function refreshClaimView(){tw.scrollTop=0;saveUI();renderAll()}
+function applyClaimPanel(id,trigger){
+const dataset=App.ds,ui=App.ui;
+closeModal(id);
+tw.scrollTop=0;saveUI();
+const refresh=()=>{
+if(App.ds!==dataset||App.ui!==ui)return;
+const focused=document.activeElement;
+const restore=focused===document.body||filterBar.contains(focused);
+renderAll();
+if(restore&&!document.querySelector('.modal.on')&&!document.body.classList.contains('drawer-open'))$(trigger)?.focus({preventScroll:true});
+};
+if(motionOff()||document.hidden)refresh();else requestAnimationFrame(()=>setTimeout(refresh,0));
+}
 function toggleTranslation(){if(!claimStatusColumn(App.ds))return;App.ui.translateStatus=!App.ui.translateStatus;App.tally={};idxRebuild();refreshClaimView()}
 function toggleProtocol(){if(!claimStatusColumn(App.ds))return;App.ui.protocolAsRejected=App.ui.protocolAsRejected===false;App.tally={};idxRebuild();refreshClaimView()}
 function syncProtocolSwitch(){
@@ -318,7 +331,7 @@ $('sortSearch').addEventListener('input',renderSortAdd);
 $('sortClearAll').addEventListener('click',()=>{draftSort.list=[];renderSort(true);renderSortAdd();$('sortSearch').focus({preventScroll:true})});
 $('sortApply').addEventListener('click',()=>{
 setSorts(draftSort.list);
-closeModal('sortModal');refreshClaimView();$('openSort')?.focus({preventScroll:true});
+applyClaimPanel('sortModal','openSort');
 });
 $('sortClose').addEventListener('click',()=>closeModal('sortModal'));
 $('sortCancel').addEventListener('click',()=>closeModal('sortModal'));
@@ -361,7 +374,7 @@ $('filterClearAll').addEventListener('click',()=>{draftFilters.filters={};draftF
 $('filterApply').addEventListener('click',()=>{
 App.ui.filters=Object.fromEntries(Object.entries(draftFilters.filters).filter(([,s])=>s.size).map(([id,s])=>[id,[...s]]));
 App.ui.hidePending=draftFilters.hidePending;App.ui.changedOnly=draftFilters.changedOnly;
-closeModal('filterModal');refreshClaimView();$('openFilters')?.focus({preventScroll:true});
+applyClaimPanel('filterModal','openFilters');
 });
 $('filterClose').addEventListener('click',()=>closeModal('filterModal'));
 $('filterCancel').addEventListener('click',()=>closeModal('filterModal'));

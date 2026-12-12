@@ -4,9 +4,9 @@ Turns a pasted claims report into a table. It detects the delimiter, finds the t
 
 ## Finish and performance
 
-The landing screen uses a decorative, fixed-aspect `papers.svg` on wider displays. The theme styles the existing controls, keeps the first screen visible immediately and uses static background washes. The supplied upstream fonts are bundled locally; Latin faces use optional display to avoid late text shifts. The worker and fallback skip absent delimiter candidates and use a simple split path for unquoted LF input without nonbreaking spaces. Other input retains the original parser. Line counting no longer builds an array of lines. Storage and import approval are unchanged.
+The landing screen uses a decorative, fixed-aspect `images/welcome.jpg` on wider displays. The theme styles the existing controls, keeps the first screen visible immediately and uses static background washes. The supplied upstream fonts are bundled locally; Latin faces use optional display to avoid late text shifts. The worker and fallback skip absent delimiter candidates and use a simple split path for unquoted LF input without nonbreaking spaces. Other input retains the original parser. Line counting no longer builds an array of lines. Storage and import approval are unchanged.
 
-Preview checks: sample review detected 12 rows and 12 columns; a synthetic CSV returned 10,001 records including its header. Field Core Web Vitals remain to be measured on the production origin.
+Prior version preview checks (not rerun for this motion revision): sample review detected 12 rows and 12 columns; a synthetic CSV returned 10,001 records including its header. Field Core Web Vitals remain to be measured on the production origin.
 
 ## Entry
 
@@ -16,7 +16,7 @@ Preview checks: sample review detected 12 rows and 12 columns; a synthetic CSV r
 - `theme-terracotta.css` — the terracotta theme, loaded last. This is the only palette: light and dark tokens and the Filters panel layout live here. The old green palette has been removed from `index.html`. The favicon uses the logo colours (coral, apricot, lilac).
 - `polish.css` — the motion and finish layer, loaded after the theme. It only adds animations, transitions and press/hover feedback; it changes no layout, colour token or size. Remove its `<link>` in `index.html` to turn the whole layer off.
 - Upstream: [nickburser122/icleaner](https://github.com/nickburser122/icleaner), copied at commit `1c9fdb2`. This copy is in the project preview; no live URL was published.
-- Production files only: `index.html`, `papers.svg`, `worker.js`, `claims-view.js`, `claims-view.css`, `theme-terracotta.css`, `polish.css` and `fonts/`. `worker.js` is required: `index.html` starts it with `new Worker('worker.js')` for off-thread splitting and sniffing, and falls back to inline-blob or main-thread work if it is missing. Ship it or the app loses that fast path. The upstream `_check-*.html` pages, `_check-table.js` and `_src/` are not included, so the check pages named below exist only upstream.
+- Production files only: `index.html`, `images/welcome.jpg`, `worker.js`, `claims-view.js`, `claims-view.css`, `theme-terracotta.css`, `polish.css` and `fonts/`. `worker.js` is required: `index.html` starts it with `new Worker('worker.js')` for off-thread splitting and sniffing, and falls back to inline-blob or main-thread work if it is missing. Ship it or the app loses that fast path. The upstream `_check-*.html` pages, `_check-table.js` and `_src/` are not included, so the check pages named below exist only upstream.
 - `fonts/` — Instrument Sans, Spline Sans Mono, IBM Plex Sans Arabic (woff2, self-hosted).
 
 ## Flow
@@ -30,7 +30,7 @@ The header action group ends with a small uppercase `LITE ↗` pill that opens t
 
 Dropdowns are custom and placed against the viewport, opening upward when there is no room below. They show as bottom sheets on phones. The header’s Theme dropdown is icon-only: a monitor for System, a sun for Light and a moon for Dark. The button shows the icon of the current mode, a sliding marker shows the selection, and System follows your device’s appearance setting. It opens as a small anchored menu on phones too.
 
-Switching between light and dark cross-fades the whole page over half a second (View Transitions, with a colour-transition fallback in browsers without it). The logo bars sweep in on load and after each toast, in the header mark and the favicon together, with the same timing; the favicon then returns to the static SVG. `polish.css` adds the smaller touches: the hero underline draws in over a static background; the line counter dot pulses once when a paste is recognised; primary buttons get a light sweep on hover and a small pop when Copy succeeds; checkmarks and Copy-chip numbers spring in; the search clear button and the toast icon pop in; the library sections and the Settings cards fade in one after another; centred dialogs scale up slightly as they open; the Settings, Close and Download icons move on hover. All motion is skipped when the device asks for reduced motion or when Settings → Motion → Reduce motion is on. Check page: `_check-favicon.html`.
+The welcome artwork settles once on wider screens. Its original JPEG has a black background removed at display time with a static alpha filter. The header mark animates on startup only; the favicon is static. There are no sweeping highlights or staggered section reveals. Theme changes use a 185 ms cross-fade where View Transitions are available. Filters and Sort open in 185 ms and dismiss in 125 ms. Clicking the backdrop cancels edits. Apply saves the view state and gives the browser a chance to paint the dismissal before rebuilding the table. Both OS and in-app reduced motion are respected. Next: check repeated interactions on touch devices and measure INP, LCP and CLS against the previous release.
 
 ## View controls
 

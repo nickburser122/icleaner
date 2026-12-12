@@ -269,7 +269,9 @@ td.empty,.rc-empty{padding:54px 20px;text-align:center;height:auto;white-space:n
 
 .scrim{position:fixed;inset:0;background:rgba(var(--scrim-rgb),var(--scrim-a));backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .3s;z-index:110}
 body.drawer-open .scrim,body.modal-open .scrim,body.dd-sheet-open .scrim{opacity:1;pointer-events:auto}
+html{scrollbar-gutter:stable}
 body.drawer-open,body.modal-open,body.dd-sheet-open{overflow:hidden}
+.drawer{visibility:hidden}body.drawer-open .drawer{visibility:visible}
 .drawer{position:fixed;left:0;right:0;bottom:0;top:auto;width:100%;max-height:88vh;background:var(--sheet);border-top:1px solid var(--line);border-radius:20px 20px 0 0;transform:translateY(100%);transition:transform .34s cubic-bezier(.16,.84,.28,1),background-color .25s;z-index:120;display:flex;flex-direction:column;box-shadow:0 -24px 48px -32px rgba(var(--shadow-rgb),.35)}
 body.drawer-open .drawer{transform:none}
 .d-head{position:relative;display:flex;align-items:center;justify-content:space-between;padding:22px 20px 16px}
@@ -515,7 +517,8 @@ th .sar{transition:opacity .2s,transform .3s var(--ease)}
 .mark.play rect{animation:barIn .52s cubic-bezier(.25,1,.5,1) both}
 .mark.play rect:nth-child(2){animation-delay:.12s}
 .mark.play rect:nth-child(3){animation-delay:.24s}
-@keyframes barIn{from{width:4.2px;opacity:.25}}
+.mark rect{transform-box:fill-box;transform-origin:left center}
+@keyframes barIn{from{transform:scaleX(.55);opacity:.65}}
 .busybar{position:fixed;left:0;right:0;top:0;height:3px;z-index:3000;overflow:hidden;pointer-events:none}
 .busybar::after{content:"";position:absolute;inset:0;background:var(--spectrum);animation:busy 1.1s cubic-bezier(.45,0,.55,1) infinite}
 @keyframes busy{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
@@ -553,7 +556,7 @@ th .sar{transition:opacity .2s,transform .3s var(--ease)}
 <main>
 <section class="hero" id="stageA">
 <ol class="steps" aria-label="Steps"><li class="on"><b>1</b>Paste</li><li><b>2</b>Review</li><li><b>3</b>Copy</li></ol>
-<h1>Paste a claims report<img class="papers" src="papers.svg" alt="" width="220" height="178"></h1>
+<h1>Paste a claims report<span class="papers" aria-hidden="true"><svg width="0" height="0" style="position:absolute;width:0;height:0"><defs><filter id="paperAlpha" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  1.5 1.5 1.5 0 -0.21"/></filter></defs></svg><img src="images/welcome.jpg" alt="" width="176" height="144" style="display:block;width:100%;height:auto;filter:url(#paperAlpha)"></span></h1>
 <p class="sub">Paste a report, check what will be imported, then copy the columns you need.</p>
 <div class="sheet" id="aSheet">
 <div class="sh-head"><span class="sh-tag"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="8" height="5" rx="2"/><path d="M8 5H6q-2 0-2 2v12q0 2 2 2h12q2 0 2-2V7q0-2-2-2h-2M9 12h6m-6 4h4"/></svg>Raw paste</span><span class="sh-count" id="aCount"><span class="d"></span><span id="aCountTxt">0 lines</span></span></div>
@@ -914,7 +917,6 @@ item.classList.toggle('sel',selected);
 item.setAttribute('aria-checked',String(selected));
 });
 }
-let themeTimer=0;
 function setTheme(v){
 try{if(v==='system')localStorage.removeItem('icleaner-theme');else localStorage.setItem('icleaner-theme',v)}catch(e){}
 const root=document.documentElement;
@@ -922,13 +924,8 @@ const apply=()=>{if(v==='system')root.removeAttribute('data-theme');else root.se
 const toDark=v==='dark'||(v==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);
 if(toDark===currentIsDark()||motionOff()){apply();return}
 if(document.startViewTransition){document.startViewTransition(apply);return}
-root.classList.add('theming');
 apply();
-clearTimeout(themeTimer);
-themeTimer=setTimeout(()=>root.classList.remove('theming'),480);
 }
-const favLink=document.querySelector('link[rel="icon"]'),favSvg=favLink.href;
-let favRaf=0;
 const logoMark=document.querySelector('.mark'),setMotion=$('setMotion');
 function motionOff(){return document.documentElement.dataset.motion==='reduce'||matchMedia('(prefers-reduced-motion: reduce)').matches}
 try{setMotion.checked=localStorage.getItem('icleaner-motion')==='reduce'}catch(e){}
@@ -937,40 +934,7 @@ const on=setMotion.checked;
 try{if(on)localStorage.setItem('icleaner-motion','reduce');else localStorage.removeItem('icleaner-motion')}catch(e){}
 if(on)document.documentElement.dataset.motion='reduce';else delete document.documentElement.dataset.motion;
 });
-function playFavicon(){
-if(motionOff())return;
-logoMark.classList.remove('play');
-void logoMark.getBoundingClientRect();
-logoMark.classList.add('play');
-const c=document.createElement('canvas');
-c.width=c.height=64;
-const g=c.getContext('2d');
-if(!g||!g.roundRect)return;
-cancelAnimationFrame(favRaf);
-const bars=[[4,18,'#E8876A'],[10,13,'#F4B98F'],[16,8,'#B7A6DA']];
-let t0=0,last=-99;
-const step=now=>{
-if(!t0)t0=now;
-const t=now-t0;
-if(t>=780){favLink.href=favSvg;return}
-if(now-last>=32){
-last=now;
-g.setTransform(64/24,0,0,64/24,0,0);
-g.clearRect(0,0,24,24);
-bars.forEach(([y,w,col],i)=>{
-const p=Math.min(1,Math.max(0,(t-i*120)/520)),e=1-Math.pow(1-p,4);
-g.globalAlpha=Math.min(1,.25+p*3);
-g.fillStyle=col;
-g.beginPath();
-g.roundRect(3,y,4+(w-4)*e,4,2);
-g.fill();
-});
-favLink.href=c.toDataURL('image/png');
-}
-favRaf=requestAnimationFrame(step);
-};
-favRaf=requestAnimationFrame(step);
-}
+
 
 const DELIMS=[{d:'\t',label:'Tab'},{d:',',label:'Comma'},{d:';',label:'Semicolon'},{d:'|',label:'Pipe'},{d:'ws',label:'2+ spaces'}];
 function splitRecords(text,d){
@@ -1622,7 +1586,7 @@ if(next!==-1){e.preventDefault();themeItems[next].focus()}
 });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',syncThemeChrome);
 syncThemeChrome();
-playFavicon();
+if(!motionOff())logoMark.classList.add('play');
 const filterBar=$('filterBar');
 const ddRestore=makeDD($('ddRestore'),restoreView);
 ddRestore.setItems([{v:'translation',label:'Restore translation'},{v:'sort',label:'Restore sorting'},{v:'filters',label:'Restore filters'},{sep:true},{v:'all',label:'Restore all view defaults'}]);
@@ -1740,7 +1704,7 @@ updateViewActions();
 renderFoot();
 renderExport();
 renderHeadline();
-renderSettings();
+if(document.body.classList.contains('drawer-open'))renderSettings();
 }
 function renderView(){
 if(!App.ds)return;
@@ -2007,7 +1971,6 @@ toast(n,'down');
 
 const toastsEl=$('toasts');
 function toast(msg,icn){
-playFavicon();
 const t=document.createElement('div');
 t.className='toast';
 const s=document.createElement('span');
@@ -2022,17 +1985,22 @@ while(toastsEl.children.length>4)toastsEl.firstChild.remove();
 }
 
 let modalLastFocus=null;
+for(const id of ['filterModal','sortModal']){
+const panel=$(id);
+panel.addEventListener('click',event=>{if(event.target===panel&&panel.classList.contains('on'))closeModal(id)});
+}
 function focusablesIn(el){return[...el.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(x=>x.offsetParent!==null)}
 function openModal(id){
 modalLastFocus=document.activeElement;
 document.body.classList.add('modal-open');
-const m=$(id);m.classList.add('on');
-const f=focusablesIn(m.querySelector('.card')||m);
-if(f[0])f[0].focus({preventScroll:true});
+const m=$(id);m.inert=false;m.classList.add('on');
+const first=id==='sortModal'?$('sortClose'):id==='filterModal'?$('filterClose'):focusablesIn(m.querySelector('.card')||m)[0];
+first?.focus({preventScroll:true});
 }
 function restoreModalFocus(){if(modalLastFocus&&modalLastFocus.focus)modalLastFocus.focus({preventScroll:true});modalLastFocus=null}
-function closeModal(id){$(id).classList.remove('on');if(!document.querySelector('.modal.on')){document.body.classList.remove('modal-open');restoreModalFocus()}}
-function closeModals(){document.querySelectorAll('.modal.on').forEach(m=>m.classList.remove('on'));document.body.classList.remove('modal-open');restoreModalFocus()}
+function dismissPanel(m){m.inert=true;m.classList.remove('on')}
+function closeModal(id){dismissPanel($(id));if(!document.querySelector('.modal.on')){document.body.classList.remove('modal-open');restoreModalFocus()}}
+function closeModals(){document.querySelectorAll('.modal.on').forEach(dismissPanel);document.body.classList.remove('modal-open');restoreModalFocus()}
 const openDrawer=()=>{renderSettings();updateStorageStat();document.body.classList.add('drawer-open')};
 const closeDrawer=()=>document.body.classList.remove('drawer-open');
 $('scrim').addEventListener('click',()=>{closeDrawer();closeModals();closeAllDD()});
