@@ -4,22 +4,25 @@ Turns a pasted claims report into a table. It detects the delimiter, finds the t
 
 ## Finish and performance
 
-The landing screen uses a decorative, fixed-aspect `images/welcome.jpg` on wider displays. The theme styles the existing controls, keeps the first screen visible immediately and uses static background washes. The supplied upstream fonts are bundled locally; Latin faces use optional display to avoid late text shifts. The worker and fallback skip absent delimiter candidates and use a simple split path for unquoted LF input without nonbreaking spaces. Other input retains the original parser. Line counting no longer builds an array of lines. Storage and import approval are unchanged.
+The look is fired clay: `clay.css` loads last and sets the final palette, surfaces and motion on top of the earlier theme files. Each screen has one solid terracotta slab holding its main action: the paste card, the import bar in the review, and the copy bar in the library. The landing artwork is three clay bars drawn in CSS (the logo in three dimensions). They sit untidy, then straighten when a report is pasted, a file is dragged in or the pointer is over them. On import, browsers with View Transitions turn the review's import bar into the copy bar. A successful copy sends one terracotta sweep down the table. Remove the `clay.css` link to return to the previous theme colours; the landing artwork needs `clay.css`. The supplied upstream fonts are bundled locally; Latin faces use optional display to avoid late text shifts. The worker and fallback skip absent delimiter candidates and use a simple split path for unquoted LF input without nonbreaking spaces. Other input retains the original parser. Line counting no longer builds an array of lines. Storage and import approval are unchanged.
 
-Prior version preview checks (not rerun for this motion revision): sample review detected 12 rows and 12 columns; a synthetic CSV returned 10,001 records including its header. Field Core Web Vitals remain to be measured on the production origin.
+Prior version preview checks (not rerun for this revision): sample review detected 12 rows and 12 columns; a synthetic CSV returned 10,001 records including its header. Field Core Web Vitals remain to be measured on the production origin.
 
 ## Entry
 
 - `index.html` — the app and import workflow.
 - `worker.js` — dedicated Web Worker for off-thread record splitting and delimiter sniffing, with automatic inline-blob and main-thread yielding fallbacks.
 - `claims-view.js` and `claims-view.css` — claim-status translation, presets and view controls.
-- `theme-terracotta.css` — the terracotta theme, loaded last. This is the only palette: light and dark tokens and the Filters panel layout live here. The old green palette has been removed from `index.html`. The favicon uses the logo colours (coral, apricot, lilac).
-- `polish.css` — the motion and finish layer, loaded after the theme. It only adds animations, transitions and press/hover feedback; it changes no layout, colour token or size. Remove its `<link>` in `index.html` to turn the whole layer off.
+- `clay.css` — the current visual layer, loaded last. Its light and dark colours override the palette in `theme-terracotta.css`.
+- `theme-terracotta.css` — the base theme: control sizing, layout areas, the Filters and Sort panels, and fallback colours for browsers without `light-dark()`. The favicon uses three terracotta tones.
+- `polish.css` — the motion and finish layer, loaded between the theme and `clay.css`. It only adds animations, transitions and press/hover feedback; it changes no layout, colour token or size. Remove its `<link>` in `index.html` to turn the whole layer off.
 - Upstream: [nickburser122/icleaner](https://github.com/nickburser122/icleaner), copied at commit `1c9fdb2`. This copy is in the project preview; no live URL was published.
-- Production files only: `index.html`, `images/welcome.jpg`, `worker.js`, `claims-view.js`, `claims-view.css`, `theme-terracotta.css`, `polish.css` and `fonts/`. `worker.js` is required: `index.html` starts it with `new Worker('worker.js')` for off-thread splitting and sniffing, and falls back to inline-blob or main-thread work if it is missing. Ship it or the app loses that fast path. The upstream `_check-*.html` pages, `_check-table.js` and `_src/` are not included, so the check pages named below exist only upstream.
+- Production files only: `index.html`, `worker.js`, `claims-view.js`, `claims-view.css`, `theme-terracotta.css`, `polish.css`, `clay.css` and `fonts/`. `worker.js` is required: `index.html` starts it with `new Worker('worker.js')` for off-thread splitting and sniffing, and falls back to inline-blob or main-thread work if it is missing. Ship it or the app loses that fast path. The upstream `_check-*.html` pages, `_check-table.js` and `_src/` are not included, so the check pages named below exist only upstream.
 - `fonts/` — Instrument Sans, Spline Sans Mono, IBM Plex Sans Arabic (woff2, self-hosted).
 
 ## Flow
+
+Shortcuts: pasting into an empty box opens the review straight away. Pasting two or more lines anywhere on the page, outside a text field, does the same and targets the open dataset; if the columns do not fit it, the review switches to a new dataset. The Import button has focus when the review opens, so Enter imports, and it states how many rows will be saved. With no text selected, Ctrl/⌘ C in the library copies the rows shown. Ctrl/⌘ Enter in a paste box opens the review.
 
 1. Paste (or drop a text file) on the landing sheet.
 2. Review the import: delimiter, header, column types, key, new/changed rows. The review sheet keeps its title and the Import/Cancel bar fixed and scrolls only the middle, so the buttons stay on screen for any row or column count. The preview shows the first 10 rows with a count of the total. Selected Key checkboxes use the terracotta theme in light and dark mode, and so do the Settings and Filters checkboxes. Sheet and dropdown heights fall back to the small viewport unit (`svh`) where supported, so on phones they never extend under the browser toolbar. Nested scrollers — the data table, the review preview and the dropdown sheets — use `overscroll-behavior:contain` so scrolling them to the end does not pull the page behind them.
@@ -30,7 +33,7 @@ The header action group ends with a small uppercase `LITE ↗` pill that opens t
 
 Dropdowns are custom and placed against the viewport, opening upward when there is no room below. They show as bottom sheets on phones. The header’s Theme dropdown is icon-only: a monitor for System, a sun for Light and a moon for Dark. The button shows the icon of the current mode, a sliding marker shows the selection, and System follows your device’s appearance setting. It opens as a small anchored menu on phones too.
 
-The welcome artwork settles once on wider screens. Its original JPEG has a black background removed at display time with a static alpha filter. The header mark animates on startup only; the favicon is static. There are no sweeping highlights or staggered section reveals. Theme changes use a 185 ms cross-fade where View Transitions are available. Filters and Sort open in 185 ms and dismiss in 125 ms. Clicking the backdrop cancels edits. Apply saves the view state and gives the browser a chance to paint the dismissal before rebuilding the table. Both OS and in-app reduced motion are respected. Next: check repeated interactions on touch devices and measure INP, LCP and CLS against the previous release.
+The header mark animates on startup only; the favicon is static. Theme changes use a 185 ms cross-fade where View Transitions are available. Filters and Sort open in 185 ms and dismiss in 125 ms. Clicking the backdrop cancels edits. Apply saves the view state and gives the browser a chance to paint the dismissal before rebuilding the table. Both OS and in-app reduced motion are respected. Next: check repeated interactions on touch devices and measure INP, LCP and CLS against the previous release.
 
 ## View controls
 
@@ -52,7 +55,9 @@ The built-in sample and the self-test fixtures are fictional. Names, IDs and pho
 
 ## Verification
 
-All 27 built-in checks passed, including all four default presets, no-header defaults, optional headers, and preservation of existing dataset settings. Nine additional browser checks passed for Settings/Columns synchronization, preset selection, and exported header behavior. Desktop and mobile landing pages and the Settings drawer were visually verified. No public deployment was performed.
+Clay revision: all 27 built-in checks passed. A scripted run of sample, review, import and paste-anywhere completed without app errors, and the landing (desktop, phone), review (desktop) and library (desktop, phone, dark desktop) were viewed. Not checked: the import and copy animations in motion, native keyboard paste and copy, Safari and Firefox, and real phones.
+
+Earlier revision: all 27 built-in checks passed, including all four default presets, no-header defaults, optional headers, and preservation of existing dataset settings. Nine additional browser checks passed for Settings/Columns synchronization, preset selection, and exported header behavior. Desktop and mobile landing pages and the Settings drawer were visually verified. No public deployment was performed.
 
 ## Export presets
 
@@ -84,7 +89,7 @@ The landing heading is the Largest Contentful Paint element. Three things keep i
 - The app script no longer runs before the first paint. It sits in the page as inert text (`<script type="text/plain" id="appSrc">`) and a small loader at the end of `index.html` loads `claims-view.js` and then runs the app right after the first frame. The order of the two scripts is unchanged. If the tab is opened in the background the app starts immediately.
 - The heading slides in without a fade, so it is fully opaque in the first frame. The other hero elements still fade and rise.
 - Only the heading font is preloaded at `fetchpriority="high"`. The monospace font and `claims-view.js` are preloaded at low priority so they do not compete with the stylesheets.
-- `polish.css` loads with the theme to avoid starting the illustration animation after first paint. The artwork gently lifts and tilts on fine-pointer hover, unless reduced motion is enabled. `theme-terracotta.css` refines button alignment, small-screen spacing and touch targets. Visual checks across devices remain pending.
+- `theme-terracotta.css` refines button alignment, small-screen spacing and touch targets. Visual checks across devices remain pending.
 - Metric-matched `@font-face` fallback (`Instrument Sans Fallback`) and CSS containment (`contain: layout style`) on `.top` and `.sheet` prevent layout shifts during font swap and interaction.
 
 Not measured with Lighthouse in this project; re-run it on the published URL to confirm the number.
